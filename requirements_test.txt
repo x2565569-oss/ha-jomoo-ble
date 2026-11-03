@@ -1,0 +1,6 @@
+# Test dependencies.
+#
+# pytest-homeassistant-custom-component pins a matching Home Assistant version,
+# so it must not be combined with an explicit `homeassistant` requirement.
+pytest-homeassistant-custom-component==0.13.205
+pytest>=8.0

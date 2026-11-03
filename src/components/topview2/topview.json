@@ -1,0 +1,9 @@
+{
+  "component": true,
+  "usingComponents": {
+    "jmtemp": "../../components/jmtemp/jmtemp",
+    "jmimage": "../../components/jmimage/index",
+    "jmswiper": "../../components/jmswiper/index",
+    "Swiper": "../../components/theswiper/theSwiper"
+  }
+}

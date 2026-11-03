@@ -1,0 +1,7 @@
+{
+  "component": true,
+  "usingComponents": {
+    "jmswitch": "../../components/jmswitch/jmswitch",
+    "jmimage": "../../components/jmimage/index"
+  }
+}

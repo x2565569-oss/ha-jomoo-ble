@@ -1,0 +1,29 @@
+.rect,
+.rect-on {
+  align-items: center;
+  border-radius: 32rpx;
+  display: flex;
+  flex-direction: column;
+  height: 240rpx;
+  justify-content: center;
+}
+
+.image {
+  height: 88rpx;
+  width: 88rpx;
+}
+
+.text {
+  color: #000;
+  opacity: 0.6;
+}
+
+.text,
+.text-on {
+  font-size: 24rpx;
+  margin-top: 16rpx;
+}
+
+.text-on {
+  color: #724ffd;
+}

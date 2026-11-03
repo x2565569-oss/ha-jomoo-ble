@@ -1,0 +1,74 @@
+.paradjustbar-small {
+  background-color: #fff;
+  border-radius: 32rpx;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+}
+
+.div-title {
+  color: #000;
+  font-size: 32rpx;
+  margin-left: 24rpx;
+  margin-top: 32rpx;
+  opacity: 0.9;
+}
+
+.div-button {
+  margin-bottom: 44rpx;
+  margin-top: 32rpx;
+}
+
+.div-button,
+.div-button-small {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-around;
+}
+
+.div-button-small {
+  margin-top: 24rpx;
+}
+
+.div-value {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.txt-value {
+  color: #000;
+  font-size: 72rpx;
+  opacity: 0.9;
+}
+
+.txt-value-small {
+  color: #000;
+  font-size: 48rpx;
+  opacity: 0.9;
+}
+
+.txt-unit,
+.txt-unit-small {
+  color: #000;
+  font-size: 24rpx;
+  opacity: 0.4;
+}
+
+.button {
+  height: 88rpx;
+  width: 88rpx;
+}
+
+.button-small {
+  height: 72rpx;
+  width: 72rpx;
+}
+
+.bottom {
+  height: 44rpx;
+  width: 100%;
+}

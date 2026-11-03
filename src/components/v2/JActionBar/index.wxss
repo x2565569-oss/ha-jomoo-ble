@@ -1,0 +1,85 @@
+.rect {
+  align-items: center;
+  background-color: #fff;
+  border-radius: 32rpx;
+  display: flex;
+  flex-direction: row;
+  height: 178rpx;
+  padding-left: 32rpx;
+  padding-right: 24rpx;
+}
+
+.image {
+  height: 112rpx;
+  width: 112rpx;
+}
+
+.div-info {
+  flex: 1;
+  flex-direction: column;
+  margin-left: 20rpx;
+  width: 0rpx;
+}
+
+.div-info,
+.div-title {
+  display: flex;
+}
+
+.div-title {
+  align-items: center;
+  flex-direction: row;
+}
+
+.title {
+  color: #000;
+  font-size: 32rpx;
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+.state {
+  background-color: #fb7f4a;
+}
+
+.state,
+.state_sufficient {
+  align-items: center;
+  border-radius: 40rpx;
+  color: #fff;
+  display: flex;
+  font-size: 28rpx;
+  font-weight: 600;
+  height: 40rpx;
+  justify-content: center;
+  margin-left: 8rpx;
+  width: 96rpx;
+}
+
+.state_sufficient {
+  background-color: #0ce5a4;
+}
+
+.content {
+  color: #000;
+  font-size: 24rpx;
+  margin-top: 8rpx;
+  opacity: 0.4;
+}
+
+.arrow {
+  height: 48rpx;
+  width: 24rpx;
+}
+
+.div-buy {
+  align-items: center;
+  background-color: #724ffd;
+  border-radius: 30rpx;
+  color: #fff;
+  display: flex;
+  font-size: 28rpx;
+  height: 60rpx;
+  justify-content: center;
+  width: 144rpx;
+}

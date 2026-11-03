@@ -1,0 +1,138 @@
+# Home Assistant Quality Scale status for this integration.
+#
+# Every integration rule is listed once with the state it is in today:
+#
+#   done                     the rule is met
+#   todo: <reason>           known gap, tracked but not fixed yet
+#   exempt: <reason>         not applicable to this integration
+#
+# hassfest validates the keys and the values below, so keep them in sync with
+# https://developers.home-assistant.io/docs/core/integration-quality-scale/
+# when the integration changes.
+
+rules:
+  # --- Action ---------------------------------------------------------------
+  action-setup:
+    status: todo
+    comment: "No custom service actions yet; every command is exposed as an entity."
+  appropriate-polling:
+    status: done
+    comment: "No polling at all: state is pushed by the toilet over GATT notifications."
+  brands:
+    status: done
+    comment: "icon.png / logo.png ship in the brand/ folder for local installs."
+
+  # --- Config flow ----------------------------------------------------------
+  config-entry-unloading:
+    status: done
+    comment: "async_unload_entry unloads the platforms and closes the BLE link."
+  config-flow:
+    status: done
+    comment: "Bluetooth discovery, device picker, manual MAC and an options flow."
+  config-flow-discovery:
+    status: done
+    comment: "Bluetooth matchers for the FFE0 service and the JMMO/JOMOO/KeMu names."
+  config-flow-steps:
+    status: done
+    comment: "Steps describe what happens, validate the MAC format and show placeholders."
+  config-flow-test-coverage:
+    status: done
+    comment: "tests/test_config_flow.py covers discovery, manual entry and duplicates."
+  dependency-transparency:
+    status: done
+    comment: "bleak-retry-connector is declared in manifest requirements."
+  docs-actions:
+    status: todo
+    comment: "No actions to document yet."
+  docs-high-level-description:
+    status: done
+    comment: "README opens with the integration purpose and the supported devices."
+  docs-installation-instructions:
+    status: done
+    comment: "README documents HACS, manual and release zip installs."
+  docs-removal-instructions:
+    status: done
+    comment: "README explains how to remove the entry and the devices."
+  dynamic-devices:
+    status: todo
+    comment: "One device per config entry; no sub devices are discovered at runtime."
+
+  # --- Entity ---------------------------------------------------------------
+  entity-category:
+    status: done
+    comment: "Link and maintenance entities use EntityCategory.CONFIG / DIAGNOSTIC."
+  entity-device-class:
+    status: done
+    comment: "Sensors and binary sensors set device_class wherever one exists."
+  entity-disabled-by-default:
+    status: todo
+    comment: "Noisy entities are not disabled by default; filtering is done by feature bits."
+  entity-event-setup:
+    status: done
+    comment: "Entities subscribe to the coordinator and the link listener in async_added_to_hass."
+  entity-translations:
+    status: done
+    comment: "Every entity has a translation_key resolved from translations/."
+  entity-unique-id:
+    status: done
+    comment: "unique_id is <entry_id>_<key> for every entity."
+
+  # --- Integration ----------------------------------------------------------
+  has-entity-name:
+    status: done
+    comment: "Entities derive their name from the device through has_entity_name."
+  integration-owner:
+    status: done
+    comment: "codeowners is declared in manifest.json."
+  log-when-unavailable:
+    status: done
+    comment: "Connection failures are logged once per attempt, not on every frame."
+  parallel-updates:
+    status: done
+    comment: "No platform declares a PARALLEL_UPDATES limit."
+  reauthentication-flow:
+    status: exempt
+    comment: "The integration talks to the toilet locally, there are no credentials."
+
+  # --- Runtime --------------------------------------------------------------
+  async-dependency:
+    status: done
+    comment: "bleak-retry-connector is fully async."
+  inject-websession:
+    status: exempt
+    comment: "The integration never performs HTTP requests."
+  strict-typing:
+    status: todo
+    comment: "The .strict-typing marker ships, but mypy is not part of CI yet."
+
+  # --- Testing --------------------------------------------------------------
+  discovery:
+    status: done
+    comment: "Toilets are discovered through the bluetooth integration and bluetooth matchers."
+  discovery-update-info:
+    status: todo
+    comment: "Existing entries keep the type code captured at discovery time."
+  docs-data-update:
+    status: done
+    comment: "README explains push updates, the refresh button and the idle disconnect."
+  docs-examples:
+    status: todo
+    comment: "README has no copy-paste automation examples yet."
+  docs-known-limitations:
+    status: done
+    comment: "README has a known limitations section."
+  docs-supported-devices:
+    status: done
+    comment: "README lists the supported protocol families and the generated model table."
+  docs-supported-functions:
+    status: done
+    comment: "README lists every entity with its capability bit."
+  docs-troubleshooting:
+    status: done
+    comment: "README has a FAQ / troubleshooting section."
+  docs-use-cases:
+    status: done
+    comment: "README describes the on-demand connection model and its trade-offs."
+  unique-config-entry:
+    status: done
+    comment: "The MAC address is the config entry unique_id and duplicates abort."

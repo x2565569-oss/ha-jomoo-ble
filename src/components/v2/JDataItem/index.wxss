@@ -1,0 +1,35 @@
+.rect {
+  align-items: center;
+  border-radius: 32rpx;
+  display: flex;
+  flex-direction: column;
+  height: 134rpx;
+  justify-content: center;
+  min-width: 112rpx;
+}
+
+.rect .text {
+  color: #000;
+  font-size: 24rpx;
+  margin-top: 2rpx;
+  opacity: 0.6;
+}
+
+.rect .text-on {
+  color: #724ffd;
+  font-size: 24rpx;
+  margin-top: 16rpx;
+}
+
+.rect .value {
+  color: #000;
+  font-size: 48rpx;
+  opacity: 0.9;
+}
+
+.rect .unit {
+  color: #000;
+  font-size: 24rpx;
+  margin-left: 4rpx;
+  opacity: 0.6;
+}

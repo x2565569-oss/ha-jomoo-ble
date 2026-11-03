@@ -1,0 +1,57 @@
+.scene-card {
+  align-items: center;
+  background-color: #fff;
+  border-radius: 24rpx;
+  display: flex;
+  flex-direction: row;
+  padding: 24rpx;
+}
+
+.scene-img {
+  border-radius: 16rpx;
+  height: 160rpx;
+  width: 160rpx;
+}
+
+.scene-info {
+  flex: 1;
+  flex-direction: column;
+  margin-left: 26rpx;
+}
+
+.row-top,
+.scene-info {
+  display: flex;
+}
+
+.row-top {
+  align-items: center;
+  flex-direction: row;
+}
+
+.title {
+  color: #000;
+  font-size: 32rpx;
+  font-weight: 500;
+  line-height: 46rpx;
+  opacity: 0.9;
+}
+
+.status-pill {
+  align-items: center;
+  border-radius: 20rpx;
+  color: #fff;
+  display: flex;
+  font-size: 24rpx;
+  height: 40rpx;
+  justify-content: center;
+  margin-left: 8rpx;
+  padding: 0 16rpx;
+}
+
+.desc {
+  color: rgba(0, 0, 0, 0.4);
+  font-size: 24rpx;
+  line-height: 32rpx;
+  margin-top: 10rpx;
+}

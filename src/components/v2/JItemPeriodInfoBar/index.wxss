@@ -1,0 +1,52 @@
+.rect {
+  align-items: center;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: row;
+  height: 144rpx;
+  padding-left: 28rpx;
+  padding-right: 28rpx;
+  width: 100%;
+}
+
+.icon {
+  height: 48rpx;
+  margin-right: 16rpx;
+  width: 48rpx;
+}
+
+.arrow {
+  height: 48rpx;
+  margin-left: 8rpx;
+  width: 24rpx;
+}
+
+.text {
+  font-size: 32rpx;
+  opacity: 0.9;
+}
+
+.content,
+.text {
+  color: #000;
+  font-weight: 400;
+}
+
+.content {
+  font-size: 28rpx;
+  margin-top: 2rpx;
+  opacity: 0.6;
+}
+
+.div-title {
+  display: flex;
+  flex-direction: column;
+}
+
+.line {
+  background-color: #eaeafb;
+  height: 1rpx;
+  margin-left: 24rpx;
+  margin-right: 24rpx;
+  width: 100% - 48rpx;
+}

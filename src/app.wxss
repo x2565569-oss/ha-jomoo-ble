@@ -1,0 +1,29 @@
+page {
+  --primary-color: #724ffd;
+  --themeColor: #eef0f8;
+  background-color: #eef0f8;
+}
+
+.container {
+  background-color: var(--themeColor);
+  box-sizing: border-box;
+  flex-direction: column;
+}
+
+.container,
+.wxss_main_title {
+  display: flex;
+}
+
+.wxss_main_title {
+  align-items: center;
+  color: #000;
+  flex-direction: row;
+  font-size: 32rpx;
+  font-weight: 500;
+  height: 80rpx;
+  margin-top: 16rpx;
+  opacity: 0.9;
+  padding-left: 80rpx;
+  width: 100%;
+}

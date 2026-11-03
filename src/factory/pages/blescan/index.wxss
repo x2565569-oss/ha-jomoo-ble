@@ -1,0 +1,9 @@
+.div-scan,
+.main {
+  display: flex;
+  flex-direction: column;
+}
+
+.div-scan {
+  width: 100%;
+}

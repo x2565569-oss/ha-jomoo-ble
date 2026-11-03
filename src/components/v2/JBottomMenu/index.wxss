@@ -1,0 +1,71 @@
+.div-bottom-menu {
+  bottom: 0rpx;
+  flex-direction: column;
+  position: absolute;
+}
+
+.div-bottom-menu,
+.div-bottom-menu-container {
+  display: flex;
+  width: 100%;
+}
+
+.div-bottom-menu-container {
+  align-items: center;
+  background-color: #fffffff0;
+  flex-direction: row;
+  padding-top: 16rpx;
+}
+
+.div-bottom-menu .divider {
+  background-color: #eaeafb;
+  height: 0.75rpx;
+  width: 100%;
+}
+
+.div-bottom-menu .div-center {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  margin-left: 20rpx;
+  margin-right: 20rpx;
+}
+
+.div-bottom-menu .btn-stop {
+  height: 120rpx;
+  width: 120rpx;
+}
+
+.div-bottom-menu .text-stop {
+  color: #000;
+  font-size: 24rpx;
+  margin-top: 8rpx;
+  opacity: 0.6;
+}
+
+.div-bottom-menu .div-left,
+.div-bottom-menu .div-right {
+  align-items: center;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  height: 100%;
+  justify-content: center;
+  width: 0rpx;
+}
+
+.div-bottom-menu .btn-icon {
+  height: 48rpx;
+  width: 48rpx;
+}
+
+.div-bottom-menu .btn-title {
+  color: #000;
+  font-size: 24rpx;
+  margin-top: 8rpx;
+  opacity: 0.6;
+}
+
+.div-menuButton {
+  background-color: #fff;
+}

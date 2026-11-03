@@ -1,0 +1,86 @@
+name: Release
+
+# Publishing is driven by annotated tags.  The tag must match the version in
+# custom_components/jomoo/manifest.json (the single source of truth used by HACS)
+# and the newest released section of CHANGELOG.md, so a typo cannot ship a
+# release whose version and notes disagree with what users install.
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Package and publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Resolve versions
+        id: versions
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          tag="${TAG#v}"
+          manifest=$(python -c "import json;print(json.load(open('custom_components/jomoo/manifest.json'))['version'])")
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "manifest=$manifest" >> "$GITHUB_OUTPUT"
+          if [ "$tag" != "$manifest" ]; then
+            echo "::error::tag v$tag does not match manifest version $manifest"
+            exit 1
+          fi
+          python scripts/release_notes.py "$tag" --output release-body.md || {
+            echo "::error::CHANGELOG.md has no section for $tag"
+            exit 1
+          }
+          echo "notes=release-body.md" >> "$GITHUB_OUTPUT"
+
+      - name: Build jomoo.zip
+        run: |
+          set -euo pipefail
+          # HACS unpacks the archive into custom_components/, so the single
+          # top level folder must be custom_components/jomoo.
+          find custom_components/jomoo -name "__pycache__" -type d -prune -exec rm -rf {} +
+          zip -q -r jomoo.zip custom_components/jomoo \
+            -x "*/__pycache__/*" "*.pyc" "*.pyo" "*/.DS_Store"
+          unzip -l jomoo.zip | tail -n 1
+          listing=$(unzip -Z1 jomoo.zip)
+          missing=0
+          for entry in \
+            custom_components/jomoo/manifest.json \
+            custom_components/jomoo/translations/en.json \
+            custom_components/jomoo/brand/icon.png \
+            custom_components/jomoo/device_profiles.json; do
+            if ! grep -qxF "$entry" <<<"$listing"; then
+              echo "::error::jomoo.zip is missing $entry"
+              missing=1
+            fi
+          done
+          exit "$missing"
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: jomoo-${{ steps.versions.outputs.tag }}
+          path: jomoo.zip
+          if-no-files-found: error
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: ${{ steps.versions.outputs.tag }}
+          tag_name: ${{ github.ref_name }}
+          body_path: ${{ steps.versions.outputs.notes }}
+          files: jomoo.zip
+          draft: false
+          prerelease: ${{ contains(steps.versions.outputs.tag, '-') }}
+          fail_on_unmatched_files: true

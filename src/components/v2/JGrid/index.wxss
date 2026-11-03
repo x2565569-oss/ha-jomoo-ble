@@ -1,0 +1,14 @@
+.grid-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24rpx;
+  padding-bottom: 24rpx;
+}
+
+.grid-container > view {
+  width: calc(50% - 14rpx);
+}
+
+.grid-container > view:last-child:nth-child(odd) {
+  width: 100%;
+}

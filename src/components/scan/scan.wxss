@@ -1,0 +1,81 @@
+.main_hasdevice {
+  flex-direction: row;
+}
+
+.main_hasdevice,
+.main_nodevice {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+}
+
+.main_nodevice {
+  flex-direction: column;
+}
+
+.img-scan {
+  height: 400rpx;
+  width: 400rpx;
+}
+
+.img-scan,
+.img-scan-small {
+  animation: rotate 1s linear infinite;
+  transform-origin: 50% 50%;
+}
+
+.img-scan-small {
+  height: 96rpx;
+  width: 96rpx;
+}
+
+.title-hasdevice {
+  margin-left: 32rpx;
+}
+
+.title,
+.title-hasdevice {
+  color: #000;
+  font-size: 40rpx;
+}
+
+.title {
+  margin-bottom: 16rpx;
+  margin-top: 64rpx;
+  text-align: center;
+  width: 400rpx;
+}
+
+.div-detail {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  text-align: center;
+  width: 660rpx;
+}
+
+.detail {
+  color: #000;
+  font-size: 28rpx;
+  opacity: 0.6;
+}
+
+@-webkit-keyframes rotate {
+  0% {
+    transform: rotate(0);
+  }
+
+  100% {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes rotate {
+  0% {
+    transform: rotate(0);
+  }
+
+  100% {
+    transform: rotate(1turn);
+  }
+}

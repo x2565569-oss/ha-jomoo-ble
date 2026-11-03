@@ -1,0 +1,18 @@
+<view class="page">
+    <text style="width:100%;text-align:center;color:red;" wx:if="{{!nfcWriteValid}}">
+只支持Android系统烧录标签    </text>
+    <text class="big-title">
+九牧NFC标签烧录    </text>
+    <view class="img-box">
+        <image
+  class="write-nfc-img"
+  mode="widthFix"
+  src="https://muyun.jomoo.cn/jomoo/organic/muyun/wechat/images/photo/ic_to_write_nfc_card.png"
+></image>
+    </view>
+    <view style="flex:1;"></view>
+    <view class="div-bottom">
+        <view bindtap="startNextAction" class="btn-next" style="margin-bottom:100rpx;" wx:if="{{showNextStep}}">
+{{btnTitle}}        </view>
+    </view>
+</view>

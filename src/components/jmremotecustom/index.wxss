@@ -1,0 +1,166 @@
+.rect {
+  background-color: #fff;
+  border-radius: 32rpx;
+  flex-direction: column;
+  height: 584rpx;
+  margin-bottom: 32rpx;
+  padding-left: 24rpx;
+  padding-right: 24rpx;
+}
+
+.rect,
+.top-container {
+  align-items: center;
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+}
+
+.top-container {
+  flex-direction: row;
+  height: 160rpx;
+  justify-content: flex-start;
+}
+
+.photo {
+  height: 88rpx;
+  width: 88rpx;
+}
+
+.top-head-title-container {
+  display: flex;
+  flex-direction: row;
+}
+
+.text {
+  color: #000;
+  font-size: 32rpx;
+  font-weight: 400;
+  opacity: 1;
+}
+
+.title2 {
+  background-color: #724ffd;
+  border-radius: 18rpx;
+  color: #fff;
+  font-size: 24rpx;
+  height: 36rpx;
+  line-height: 36rpx;
+  margin-left: 5rpx;
+  margin-top: 8rpx;
+  padding-left: 10rpx;
+  padding-right: 10rpx;
+  text-align: center;
+}
+
+.subtitle1 {
+  color: #000;
+  font-size: 28rpx;
+  font-weight: 400;
+  opacity: 0.6;
+}
+
+.subtitle2 {
+  color: #724ffd;
+  font-size: 28rpx;
+  font-weight: 500;
+  margin-left: 4rpx;
+}
+
+.top-head {
+  display: flex;
+  flex-direction: column;
+  margin-left: 16rpx;
+}
+
+.line {
+  background-color: #000;
+  height: 2rpx;
+  opacity: 0.1;
+  width: 100%;
+}
+
+.custom-desc-container {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  height: 80rpx;
+  margin-top: 16rpx;
+  width: 100%;
+}
+
+.custom-desc {
+  color: #000;
+  font-size: 28rpx;
+  opacity: 0.9;
+}
+
+.switch {
+  color: #724ffd;
+  height: 44rpx;
+  width: 72rpx;
+}
+
+.page-body {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.button-group {
+  column-gap: 30rpx;
+  flex-wrap: wrap;
+  row-gap: 40rpx;
+  width: 100%;
+}
+
+.btn-card,
+.button-group {
+  display: flex;
+}
+
+.btn-card {
+  align-items: center;
+  box-sizing: border-box;
+  flex: none;
+  flex-direction: column;
+  height: 136rpx;
+  justify-content: center;
+  overflow: hidden;
+  width: 132rpx;
+}
+
+.logo-container {
+  height: 88rpx;
+  margin-bottom: 12rpx;
+  position: relative;
+  width: 88rpx;
+}
+
+.btn-logo {
+  display: block;
+  height: 88rpx;
+  width: 88rpx;
+}
+
+.new-badge {
+  bottom: 0;
+  height: 36rpx;
+  position: absolute;
+  right: 0;
+  width: 36rpx;
+}
+
+.btn-title {
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: #000;
+  display: -webkit-box;
+  font-size: 24rpx;
+  line-height: 1.2;
+  max-width: 100%;
+  opacity: 0.9;
+  overflow: hidden;
+  padding: 0 8rpx;
+  text-align: center;
+  word-break: break-all;
+}

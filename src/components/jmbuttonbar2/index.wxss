@@ -1,0 +1,73 @@
+.rect {
+  background-color: #fff;
+}
+
+.rect,
+.rect-on {
+  align-items: center;
+  border-radius: 32rpx;
+  display: flex;
+  flex-direction: row;
+  height: 168rpx;
+  padding-left: 32rpx;
+  padding-right: 32rpx;
+}
+
+.rect-on {
+  background-color: #724ffd;
+}
+
+.icon {
+  background-color: #f1f1f1;
+}
+
+.icon,
+.icon-on {
+  align-items: center;
+  border-radius: 24rpx;
+  display: flex;
+  height: 88rpx;
+  justify-content: center;
+  width: 88rpx;
+}
+
+.icon-on {
+  background-color: #ac947c;
+}
+
+.image {
+  height: 48rpx;
+  width: 48rpx;
+}
+
+.div-info {
+  display: flex;
+  flex-direction: column;
+  margin-left: 16rpx;
+}
+
+.text {
+  color: #000;
+}
+
+.text,
+.text-on {
+  font-size: 32rpx;
+  opacity: 0.9;
+}
+
+.text-on {
+  color: #fff;
+}
+
+.text-state {
+  color: #000;
+  font-size: 24rpx;
+  opacity: 0.4;
+}
+
+.text-state-on {
+  color: #fff;
+  font-size: 24rpx;
+  opacity: 0.8;
+}

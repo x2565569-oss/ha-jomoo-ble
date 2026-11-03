@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Editors
+.idea/
+.vscode/
+.DS_Store
+
+# Release output
+jomoo.zip
+release-body.md
+
+# Local Home Assistant configuration used for manual testing
+configuration.yaml
+.storage/
+
+.codebuddy/

@@ -1,0 +1,82 @@
+.main {
+  background-color: #fff;
+  border-radius: 32rpx 32rpx 0rpx 0rpx;
+  box-sizing: border-box;
+  padding: 16rpx 40rpx 72rpx;
+}
+
+.main,
+.title {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.title {
+  color: #333;
+  font-size: 40rpx;
+  height: 96rpx;
+  width: 100%;
+}
+
+.div-main-product {
+  height: 300rpx;
+  width: 300rpx;
+}
+
+.div-title {
+  align-items: center;
+  display: flex;
+  height: 96rpx;
+  width: 100%;
+}
+
+.input {
+  background-color: #eef0f8;
+  border-radius: 26rpx;
+  box-sizing: border-box;
+  color: #000;
+  font-size: 32rpx;
+  height: 100rpx;
+  margin-top: 16rpx;
+  padding-left: 32rpx;
+  padding-right: 32rpx;
+  width: 100%;
+}
+
+.bottom {
+  flex-direction: row;
+  margin-top: 40rpx;
+  width: 100%;
+}
+
+.bottom,
+.button-high {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+}
+
+.button-high {
+  background: #724ffd;
+  color: #fff;
+}
+
+.button,
+.button-high {
+  border-radius: 24rpx;
+  flex: 1;
+  font-size: 34rpx;
+  height: 96rpx;
+  margin-left: 32rpx;
+  margin-right: 32rpx;
+}
+
+.button {
+  align-items: center;
+  background-color: #fff;
+  border: 1px solid #724ffd;
+  color: #724ffd;
+  display: flex;
+  justify-content: center;
+}

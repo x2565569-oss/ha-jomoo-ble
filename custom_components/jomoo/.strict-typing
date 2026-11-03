@@ -1,0 +1,5 @@
+# Marker file: this integration is intended to be type checked in strict mode.
+#
+# The presence of this file tells Home Assistant's development tooling (and
+# anyone running mypy) that the integration aims for full type annotations.
+# Strict typing is not enforced in CI yet; see quality_scale.yaml.
