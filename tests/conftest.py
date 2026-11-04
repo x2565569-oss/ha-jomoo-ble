@@ -82,10 +82,14 @@ except ImportError:
     pytest_plugins = []
     _HAS_HA_PLUGIN = False
 
-try:
-    _load_repository_components()
-except Exception as err:  # pragma: no cover - a broken component fails loudly
-    pytest.exit(f"Unable to expose custom_components.jomoo: {err}", returncode=1)
+if _HAS_HA_PLUGIN:
+    # Only the HA test job imports the integration.  The "Release metadata" job
+    # installs pytest alone: importing ``custom_components.jomoo`` there would
+    # raise ``No module named 'homeassistant'`` and abort the whole session.
+    try:
+        _load_repository_components()
+    except Exception as err:  # pragma: no cover - a broken component fails loudly
+        pytest.exit(f"Unable to expose custom_components.jomoo: {err}", returncode=1)
 
 
 def pytest_configure(config):
