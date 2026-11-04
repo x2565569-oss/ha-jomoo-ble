@@ -47,24 +47,35 @@ jobs:
       - name: Build jomoo.zip
         run: |
           set -euo pipefail
-          # HACS unpacks the archive into custom_components/, so the single
-          # top level folder must be custom_components/jomoo.
+          # HACS extracts a zip_release asset straight into the local integration
+          # directory (hacs/repositories/base.py: ``zip_file.extractall(
+          # self.content.path.local)`` with content.path.local =
+          # <config>/custom_components/jomoo) and never strips a top level
+          # folder.  The archive must therefore be rooted at the integration
+          # itself - manifest.json at the zip root, no custom_components/
+          # wrapper - the same layout frenck/spook ships in spook.zip.
           find custom_components/jomoo -name "__pycache__" -type d -prune -exec rm -rf {} +
-          zip -q -r jomoo.zip custom_components/jomoo \
-            -x "*/__pycache__/*" "*.pyc" "*.pyo" "*/.DS_Store"
+          cd custom_components/jomoo
+          zip -q -r "$GITHUB_WORKSPACE/jomoo.zip" . \
+            -x "__pycache__/*" "*/__pycache__/*" "*.pyc" "*.pyo" "*/.DS_Store"
+          cd "$GITHUB_WORKSPACE"
           unzip -l jomoo.zip | tail -n 1
-          listing=$(unzip -Z1 jomoo.zip)
+          listing=$(unzip -Z1 jomoo.zip | sed 's|^\./||')
           missing=0
           for entry in \
-            custom_components/jomoo/manifest.json \
-            custom_components/jomoo/translations/en.json \
-            custom_components/jomoo/brand/icon.png \
-            custom_components/jomoo/device_profiles.json; do
+            manifest.json \
+            translations/en.json \
+            brand/icon.png \
+            device_profiles.json; do
             if ! grep -qxF "$entry" <<<"$listing"; then
-              echo "::error::jomoo.zip is missing $entry"
+              echo "::error::jomoo.zip is missing $entry at the archive root"
               missing=1
             fi
           done
+          if grep -qE '^custom_components/' <<<"$listing"; then
+            echo "::error::jomoo.zip must not wrap the integration in custom_components/"
+            missing=1
+          fi
           exit "$missing"
 
       - name: Upload workflow artifact

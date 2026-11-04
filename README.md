@@ -1,5 +1,8 @@
 # ha-jomoo-ble · Home Assistant 集成
 
+[![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
+[![version](https://img.shields.io/badge/version-0.1.0-blue.svg)](https://github.com/y17920/ha-jomoo-ble/releases)
+
 通过蓝牙（BLE）本地直连控制**九牧智能马桶**的 Home Assistant 自定义集成。
 **不依赖九牧云端、不需要账号密码、不联网**。
 
@@ -150,6 +153,11 @@
 
 ### 方式一：HACS（推荐）
 
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=y17920&repository=ha-jomoo-ble&category=integration)
+[![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=jomoo)
+
+也可以手动操作：
+
 1. HACS → 集成 → 右上角 `⋮` → **自定义存储库**
 2. 添加 `https://github.com/y17920/ha-jomoo-ble`，类别选择 **Integration**
 3. 搜索 `JOMOO BLE` 安装，重启 Home Assistant
@@ -157,13 +165,18 @@
 HACS 下载的是 GitHub Release 附件 `jomoo.zip`（`hacs.json` 中的 `zip_release`），
 所以新版本一律以 GitHub Release 的形式发布。
 
+
+
 ### 方式二：下载 Release 压缩包
 
 1. 在仓库的 [Releases](https://github.com/y17920/ha-jomoo-ble/releases) 页面下载最新版本的 `jomoo.zip`
-2. 解压到 Home Assistant 配置目录，得到 `<config>/custom_components/jomoo/`
-3. 重启 Home Assistant
+2. 解压得到一个直接包含 `manifest.json`、`__init__.py`、`translations/` 等的目录，把该目录重命名为 `jomoo`
+3. 放进 `<config>/custom_components/`，得到 `<config>/custom_components/jomoo/manifest.json`
+4. 重启 Home Assistant
 
-压缩包内只有 `custom_components/jomoo/` 一层目录，解压即用，不要多套一层文件夹。
+压缩包内**没有** `custom_components/` 这一层（HACS 会直接解压到集成目录，包里再套一层会导致
+`custom_components/jomoo/custom_components/jomoo`），手动安装时请自己放进 `custom_components/`，
+并确认文件夹名就是 `jomoo`。
 
 ### 方式三：手动复制源码
 
@@ -304,10 +317,11 @@ F3 F4 len src dst cmd payload... checksum FC
 - **发布流程**：
 
   1. 修改 `custom_components/jomoo/manifest.json` 的 `version`
-  2. 在 `CHANGELOG.md` 的 `## [Unreleased]` 下补充内容，然后把该标题改成 `## [x.y.z] - YYYY-MM-DD`，
+  2. 同步 README 顶部的 `version-0.1.0-blue.svg` 徽章（`tests/test_release_metadata.py` 会校验）
+  3. 在 `CHANGELOG.md` 的 `## [Unreleased]` 下补充内容，然后把该标题改成 `## [x.y.z] - YYYY-MM-DD`，
      并保留一个新的空 `## [Unreleased]`
-  3. 推送到 `main`，等 `Validate` 工作流全绿
-  4. 打 tag 并推送：`git tag v0.1.2 && git push origin v0.1.2`
+  4. 推送到 `main`，等 `Validate` 工作流全绿
+  5. 打 tag 并推送：`git tag v0.1.2 && git push origin v0.1.2`
 
   推送 tag 后 `Release` 工作流会：校验 tag 与 manifest 版本一致 → 用 `scripts/release_notes.py`
   提取 CHANGELOG 对应段落 → 打包 `jomoo.zip` → 创建 GitHub Release 并上传 zip。
@@ -329,6 +343,16 @@ F3 F4 len src dst cmd payload... checksum FC
 - 旧版 `protocol/xm_frame.py`（小牧 XiaoMu 帧布局）目前未接入分派逻辑，仅作为协议参考保留
 
 ## 常见问题
+
+**HACS 装完后出现多层同名目录 / 集成列表里没有 JOMOO**
+
+如果 `custom_components` 下出现 `jomoo/custom_components/jomoo` 这种「套娃」结构，说明装到的是
+**旧版 `jomoo.zip`**：那个压缩包把 `custom_components/jomoo` 打进了包内顶层，而 HACS 会把附件
+原样解压到 `<config>/custom_components/jomoo/`（不会剥掉顶层目录），于是多套了一层，
+`<config>/custom_components/jomoo/manifest.json` 并不存在，集成自然加载不到。
+
+处理：删除整个 `<config>/custom_components/jomoo`（连同里面的嵌套目录），然后在 HACS 里重装修复后的版本，
+或按[方式三](#方式三手动复制源码)手动安装。确认最终存在 `<config>/custom_components/jomoo/manifest.json` 即可。
 
 **添加集成时搜不到设备**
 
@@ -410,7 +434,7 @@ python scripts/release_notes.py 0.1.0     # 预览某个版本的 Release 说明
 | `tests/test_config_flow.py` | 蓝牙发现流、非九牧设备忽略、重复配置、非法 MAC |
 | `tests/test_diagnostics.py` | 诊断分区、MAC 脱敏、私有字段不外泄、未加载时不抛异常 |
 | `tests/test_manifest.py` | manifest / HACS 元数据、`iot_class` 与推送式更新一致、quality scale 声明、蓝牙匹配器、brand 资源、翻译键一致性 |
-| `tests/test_release_metadata.py` | manifest 版本为 semver、CHANGELOG 最新版本与之同步、段落顺序与日期、`release_notes.py` 提取结果、release 工作流与 `hacs.json` 的 zip 名称一致 |
+| `tests/test_release_metadata.py` | manifest 版本为 semver、CHANGELOG 最新版本与之同步、README 版本徽章与之一致、段落顺序与日期、`release_notes.py` 提取结果、release 工作流与 `hacs.json` 的 zip 名称一致、`jomoo.zip` 包根不得包一层 `custom_components/` |
 | `tests/test_gitignore.py` | `.gitignore` 覆盖缓存与发布产物、仓库内无 `.pyc`、无临时文件 |
 | `tests/test_translations.py` | 实体描述与翻译名称对应、无孤儿翻译、占位符、abort/exception 文案 |
 | `tests/test_integration_load.py` | 模块可导入、HA loader 可加载、strings.json step 键校验 |
@@ -454,7 +478,7 @@ python scripts/release_notes.py 0.1.0     # 预览某个版本的 Release 说明
 ├── src/                     # 仅作协议参考，不打包、不参与 ruff
 ├── .gitignore
 ├── CHANGELOG.md             # Keep a Changelog
-├── hacs.json                # name 与 manifest 一致；zip_release → jomoo.zip
+├── hacs.json                # name 与 manifest 一致；zip_release → jomoo.zip（包根即集成目录）
 ├── pyproject.toml           # ruff / pytest 配置
 └── requirements_test.txt
 ```
@@ -465,6 +489,18 @@ python scripts/release_notes.py 0.1.0     # 预览某个版本的 Release 说明
 本项目的协议实现与实体设计参考了以下开源项目：
 
 - [sxz799/jomoo-sq9650-homeassistant](https://github.com/sxz799/jomoo-sq9650-homeassistant) —— 九牧 SQ9650 系列马桶的 Home Assistant 集成
+
+## 责任声明
+
+**声明**：本项目为个人独立开发的第三方项目，非九牧官方产品，与九牧（JOMOO）品牌及其关联公司（官网：https://m.jomoo.com.cn/）不存在隶属、代理、合作、赞助或授权关系，亦未获得其认可或背书。「九牧」「JOMOO」等名称、商标及产品型号归各自权利人所有，本项目仅在描述兼容对象时作指示性使用，不构成商标许可。
+
+「Home Assistant」是 Nabu Casa, Inc. 的商标。
+
+仓库内 `src/` 目录中的小程序反编译代码来自公开渠道，版权归原权利人，仅用于协议研究与互操作性分析，不随集成运行；如权利人提出异议，将立即移除。
+
+本集成通过非官方途径控制设备，可能导致设备异常、数据丢失或保修失效（以厂商条款为准）；涉及水、电的卫浴设备请确保安装与操作符合安全规范。
+
+使用即表示你已自行评估并承担全部风险，作者不承担任何直接或间接责任。
 
 ## 许可
 

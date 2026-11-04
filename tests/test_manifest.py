@@ -124,7 +124,9 @@ def test_hacs_zip_release_points_at_the_workflow_asset() -> None:
     if not HACS.get("zip_release"):
         return
     filename = HACS.get("filename")
-    assert filename == "jomoo.zip", "release workflow uploads custom_components/jomoo as jomoo.zip"
+    assert filename == "jomoo.zip", (
+        "the release workflow publishes the integration itself as jomoo.zip"
+    )
 
 
 @pytest.mark.parametrize(

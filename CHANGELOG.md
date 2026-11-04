@@ -11,6 +11,13 @@ enforces it and the release workflow refuses to publish a mismatching tag.
 
 ## [Unreleased]
 
+### Fixed
+
+- HACS 安装后出现 `custom_components/jomoo/custom_components/jomoo` 套娃目录、集成加载不到：
+  Release 附件 `jomoo.zip` 改为以集成目录为根（`manifest.json` 直接位于包根，不再包含
+  `custom_components/` 一层），与 HACS `zip_release` 原样解压到 `custom_components/jomoo` 的行为一致；
+  发布工作流增加了「包内出现 `custom_components/` 即失败」的校验，README 的安装说明同步更新
+
 ## [0.1.0] - 2026-11-04
 
 ### Added

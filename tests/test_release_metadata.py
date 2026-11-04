@@ -29,6 +29,8 @@ CHANGELOG_PATH = ROOT / "CHANGELOG.md"
 # Same expression `scripts/release_notes.py` uses to find a version section.
 RELEASE_HEADING = re.compile(r"^## \[(?P<version>[^\]]+)\](?: - (?P<date>\d{4}-\d{2}-\d{2}))?\s*$")
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
+# The README badge is baked into the URL, so it is a fourth place to keep in sync.
+README_VERSION_BADGE = re.compile(r"img\.shields\.io/badge/version-(\d+\.\d+\.\d+)-blue")
 
 
 def _changelog() -> str:
@@ -139,3 +141,42 @@ def test_release_workflow_matches_hacs_asset() -> None:
     assert "jomoo.zip" in workflow
     assert "scripts/release_notes.py" in workflow
     assert "tags:" in workflow and '"v*.*.*"' in workflow
+
+
+def test_release_asset_is_not_wrapped_in_custom_components() -> None:
+    """The asset must be rooted at the integration, without a wrapper folder.
+
+    HACS extracts a ``zip_release`` asset straight into the local integration
+    directory (``hacs/repositories/base.py``: ``zip_file.extractall(
+    self.content.path.local)``, with ``content.path.local`` being
+    ``<config>/custom_components/<domain>``) and never strips a top level
+    folder.  A ``custom_components/jomoo`` wrapper inside the archive therefore
+    lands in ``custom_components/jomoo/custom_components/jomoo`` and the
+    integration cannot load, because ``custom_components/jomoo/manifest.json``
+    is missing.
+    """
+    workflow = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+    assert "- name: Build jomoo.zip" in workflow, "the packaging step is missing"
+    packaging = workflow.split("- name: Build jomoo.zip", 1)[1].split("- name:", 1)[0]
+    assert "cd custom_components/jomoo" in packaging, (
+        "the zip must be built from inside the component"
+    )
+    assert 'zip -q -r "$GITHUB_WORKSPACE/jomoo.zip" .' in packaging
+    assert "custom_components/jomoo/manifest.json" not in packaging, (
+        "zip entries must be root relative, not prefixed with custom_components/jomoo/"
+    )
+    assert "zip -q -r jomoo.zip custom_components/jomoo" not in packaging, (
+        "only the component directory may be zipped, never its parent path"
+    )
+    assert "must not wrap the integration" in packaging, "the workflow must reject a wrapper folder"
+
+
+def test_readme_version_badge_matches_manifest() -> None:
+    """The shields.io version badge is hard coded, so it has to be bumped too."""
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    match = README_VERSION_BADGE.search(readme)
+    assert match is not None, "README.md has no img.shields.io/badge/version-x.y.z badge"
+    assert match.group(1) == MANIFEST["version"], (
+        f"README.md version badge says {match.group(1)} but manifest.json says "
+        f"{MANIFEST['version']}; update the badge together with the release"
+    )
