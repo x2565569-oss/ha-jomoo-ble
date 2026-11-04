@@ -46,6 +46,22 @@ def _service_info(address: str = ADDRESS, name: str = DEVICE_NAME):
     )
 
 
+@pytest.fixture(autouse=True)
+def mock_discovered_service_info():
+    """Return no cached advertisements for the manual entry steps.
+
+    ``async_discovered_service_info()`` reads Home Assistant's live Bluetooth
+    manager.  The suites stub the ``bluetooth`` dependency itself (see
+    ``conftest.py``), so there is no manager to query; the flows must therefore
+    see an empty history and fall back to the plain MAC text field.
+    """
+    with patch(
+        "custom_components.jomoo.config_flow.async_discovered_service_info",
+        return_value=[],
+    ):
+        yield
+
+
 @pytest.fixture
 def mock_setup_entry():
     """Skip the actual integration setup during flow tests."""

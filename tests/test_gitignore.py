@@ -43,6 +43,17 @@ def _tracked(*patterns: str) -> list[str]:
     return [line for line in result.stdout.splitlines() if line.strip()]
 
 
+def test_custom_components_is_a_package() -> None:
+    """The tests import ``custom_components.jomoo`` from the repository root.
+
+    Without ``custom_components/__init__.py`` the directory is only a namespace
+    package in a local checkout, which is fragile: any installed package named
+    ``custom_components`` (the Home Assistant test plugin ships one) wins over it
+    and the whole suite fails to import in CI.
+    """
+    assert (ROOT / "custom_components" / "__init__.py").is_file()
+
+
 def test_bytecode_is_not_tracked() -> None:
     """Running the tests creates ``.pyc`` files; they must never be committed."""
     tracked = _tracked("*.pyc", "**/__pycache__/*")
