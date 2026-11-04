@@ -113,7 +113,7 @@ def test_core_style_files_exist(path: str) -> None:
 
 @pytest.mark.parametrize(
     "version, expected",
-    [("0.1.1", "### Added"), ("0.0.0", None)],
+    [("0.1.0", "### Added"), ("0.0.0", None)],
 )
 def test_release_notes_extraction(version: str, expected: str | None) -> None:
     """The workflow extracts the body with the very same helper."""

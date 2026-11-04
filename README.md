@@ -3,7 +3,7 @@
 通过蓝牙（BLE）本地直连控制**九牧智能马桶**的 Home Assistant 自定义集成。
 **不依赖九牧云端、不需要账号密码、不联网**。
 
-> 当前版本 `0.1.1`（见 [Releases](https://github.com/y17920/ha-jomoo-ble/releases) 与 [CHANGELOG](CHANGELOG.md)）：
+> 当前版本 `0.1.0`（见 [Releases](https://github.com/y17920/ha-jomoo-ble/releases) 与 [CHANGELOG](CHANGELOG.md)）：
 > 支持智能马桶（小程序 `categoryId == 1`），覆盖三套 BLE 协议家族
 > （`bleProtocol` = 0 / 1 / 2，详见[协议家族](#协议家族与支持范围)）。
 > 浴霸、浴室灯、浴室柜、除臭机、淋浴器尚未实现。
@@ -389,7 +389,7 @@ python scripts/build_profiles.py          # 重新生成型号能力表
 python scripts/build_profiles.py --check  # CI 校验（过期则退出码 1）
 python scripts/make_brand_assets.py       # 重新生成 brand/icon.png 与 brand/logo.png
 python scripts/make_brand_assets.py --check
-python scripts/release_notes.py 0.1.1     # 预览某个版本的 Release 说明
+python scripts/release_notes.py 0.1.0     # 预览某个版本的 Release 说明
 ```
 
 `build_profiles.py` 从 `src/config/device_enum.js` 抽取 `categoryId == 1` 的型号，

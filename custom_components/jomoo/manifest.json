@@ -29,5 +29,5 @@
   "issue_tracker": "https://github.com/y17920/ha-jomoo-ble/issues",
   "loggers": ["custom_components.jomoo"],
   "requirements": ["bleak-retry-connector>=3.5.0"],
-  "version": "0.1.1"
+  "version": "0.1.0"
 }

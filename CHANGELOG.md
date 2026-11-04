@@ -11,7 +11,7 @@ enforces it and the release workflow refuses to publish a mismatching tag.
 
 ## [Unreleased]
 
-## [0.1.1] - 2026-11-03
+## [0.1.0] - 2026-11-04
 
 ### Added
 
