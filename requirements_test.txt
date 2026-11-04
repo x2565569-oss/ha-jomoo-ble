@@ -7,3 +7,4 @@ pytest>=8.0
 # Home Assistant's usb component imports `serial.tools.list_ports` at module
 # load, so importing the HA test stack fails collection without pyserial.
 pyserial>=3.5
+pyudev>=0.24.1
