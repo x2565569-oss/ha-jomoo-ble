@@ -19,6 +19,7 @@
       "connectable": true
     }
   ],
+  "categories": ["health_wellbeing"],
   "codeowners": ["@y17920"],
   "config_flow": true,
   "dependencies": ["bluetooth"],

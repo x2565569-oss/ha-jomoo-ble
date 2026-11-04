@@ -4,3 +4,6 @@
 # so it must not be combined with an explicit `homeassistant` requirement.
 pytest-homeassistant-custom-component==0.13.205
 pytest>=8.0
+# Home Assistant's usb component imports `serial.tools.list_ports` at module
+# load, so importing the HA test stack fails collection without pyserial.
+pyserial>=3.5

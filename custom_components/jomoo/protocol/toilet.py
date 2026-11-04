@@ -39,19 +39,19 @@ from .frame import build_query, encode_frame
 
 CLEAN_MODE_NAMES = {
     0: None,
-    101: "臀洗",
-    102: "妇洗",
-    103: "烘干",
-    104: "助便洗",
-    105: "自动臀洗",
-    106: "自动妇洗",
-    107: "喷嘴清洁",
-    108: "更换喷嘴",
-    109: "舒适坐浴",
-    110: "红蓝光",
-    111: "柔雾洗",
+    101: "hip_wash",
+    102: "woman_wash",
+    103: "dry",
+    104: "enema_wash",
+    105: "auto_hip_wash",
+    106: "auto_woman_wash",
+    107: "nozzle_clean",
+    108: "replace_nozzle",
+    109: "comfort_bath",
+    110: "red_blue_light",
+    111: "soft_mist_wash",
     # running state derived from E9 (not part of CleanMode enum)
-    1: "待机",
+    1: "standby",
 }
 
 # E9 work state byte (ToiletController.js dealWithE9, e[9]).
@@ -460,10 +460,14 @@ def apply_notification(state: ToiletState, cmd: int, payload: bytes, profile) ->
 
 
 def clean_mode_name(mode: int | None) -> str | None:
-    """Human readable label for a ``CleanMode`` id."""
+    """Translation key for a ``CleanMode`` id.
+
+    The returned key is looked up in ``entity.sensor.mode.state`` so the UI can
+    localise it; it is intentionally ASCII to satisfy hassfest's key rules.
+    """
     if mode is None:
         return None
-    return CLEAN_MODE_NAMES.get(mode, f"模式{mode}")
+    return CLEAN_MODE_NAMES.get(mode, f"mode_{mode}")
 
 
 def param_keys() -> tuple[str, ...]:

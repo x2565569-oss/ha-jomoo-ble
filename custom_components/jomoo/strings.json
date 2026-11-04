@@ -91,17 +91,18 @@
       "mode": {
         "name": "当前模式",
         "state": {
-          "臀洗": "臀洗",
-          "妇洗": "妇洗",
-          "烘干": "烘干",
-          "助便洗": "助便洗",
-          "自动臀洗": "自动臀洗",
-          "自动妇洗": "自动妇洗",
-          "喷嘴清洁": "喷嘴清洁",
-          "更换喷嘴": "更换喷嘴",
-          "舒适坐浴": "舒适坐浴",
-          "红蓝光": "红蓝光",
-          "柔雾洗": "柔雾洗"
+          "hip_wash": "臀洗",
+          "woman_wash": "妇洗",
+          "dry": "烘干",
+          "enema_wash": "助便洗",
+          "auto_hip_wash": "自动臀洗",
+          "auto_woman_wash": "自动妇洗",
+          "nozzle_clean": "喷嘴清洁",
+          "replace_nozzle": "更换喷嘴",
+          "comfort_bath": "舒适坐浴",
+          "red_blue_light": "红蓝光",
+          "soft_mist_wash": "柔雾洗",
+          "standby": "待机"
         }
       },
       "filter_life": { "name": "滤芯剩余" },

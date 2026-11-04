@@ -248,8 +248,8 @@ def test_optimistic_values_cleared_by_device_report():
 
 
 def test_clean_mode_name():
-    assert clean_mode_name(101) == "臀洗"
-    assert clean_mode_name(102) == "妇洗"
+    assert clean_mode_name(101) == "hip_wash"
+    assert clean_mode_name(102) == "woman_wash"
     assert clean_mode_name(None) is None
 
 

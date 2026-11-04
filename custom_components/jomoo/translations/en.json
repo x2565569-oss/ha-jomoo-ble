@@ -91,17 +91,18 @@
       "mode": {
         "name": "Current mode",
         "state": {
-          "臀洗": "Hip wash",
-          "妇洗": "Woman wash",
-          "烘干": "Dry",
-          "助便洗": "Enema wash",
-          "自动臀洗": "Auto hip wash",
-          "自动妇洗": "Auto woman wash",
-          "喷嘴清洁": "Nozzle clean",
-          "更换喷嘴": "Replace nozzle",
-          "舒适坐浴": "Comfort bath",
-          "红蓝光": "Red/blue light",
-          "柔雾洗": "Soft mist wash"
+          "hip_wash": "Hip wash",
+          "woman_wash": "Woman wash",
+          "dry": "Dry",
+          "enema_wash": "Enema wash",
+          "auto_hip_wash": "Auto hip wash",
+          "auto_woman_wash": "Auto woman wash",
+          "nozzle_clean": "Nozzle clean",
+          "replace_nozzle": "Replace nozzle",
+          "comfort_bath": "Comfort bath",
+          "red_blue_light": "Red/blue light",
+          "soft_mist_wash": "Soft mist wash",
+          "standby": "Standby"
         }
       },
       "filter_life": { "name": "Filter life" },
