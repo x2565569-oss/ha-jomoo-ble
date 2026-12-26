@@ -37,7 +37,9 @@ _LOGGER = logging.getLogger(__name__)
 
 FRAME_GAP = 0.6
 # How long a "refresh state" request waits for the device to answer.
-REFRESH_TIMEOUT = 2.0
+REFRESH_TIMEOUT = 6.0
+# How long to keep listening for the toilet's (slow) replies.
+REPLY_WINDOW = 12.0
 
 # Numeric state field -> (0xFC handler setter, extra leading args ...)
 _LEVEL_SETTERS: dict[str, tuple[str, ...]] = {
@@ -413,13 +415,19 @@ class JomooCoordinator(DataUpdateCoordinator[ToiletState]):
             for frame in frames:
                 await self.async_send_raw(frame)
                 await asyncio.sleep(FRAME_GAP)
-            if not self._last_seen_event.is_set():
+            # The toilet answers slowly (several seconds) and sometimes drops
+            # the first burst, so keep listening for a while and repeat the
+            # queries if nothing came back.
+            deadline = time.monotonic() + REPLY_WINDOW
+            while not self._last_seen_event.is_set() and time.monotonic() < deadline:
                 try:
-                    await asyncio.wait_for(self._last_seen_event.wait(), 1.5)
+                    await asyncio.wait_for(self._last_seen_event.wait(), 2.0)
                 except TimeoutError:
-                    # The toilet drops frames that arrive back to back, so the
-                    # first burst can be ignored: retry the whole set once.
-                    _LOGGER.debug("No reply from %s, retrying queries", self.address)
+                    pass
+                if self._last_seen_event.is_set():
+                    break
+                if time.monotonic() < deadline:
+                    _LOGGER.debug("No reply from %s, resending queries", self.address)
                     for frame in frames:
                         await self.async_send_raw(frame)
                         await asyncio.sleep(FRAME_GAP)
