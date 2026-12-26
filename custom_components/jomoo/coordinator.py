@@ -42,6 +42,8 @@ FRAME_GAP = 0.6
 REFRESH_TIMEOUT = 6.0
 # How long to keep listening for the toilet's (slow) replies.
 REPLY_WINDOW = 12.0
+# Seconds to wait before retrying a dropped link in keep-alive mode.
+RECONNECT_DELAY = 15.0
 
 # Numeric state field -> (0xFC handler setter, extra leading args ...)
 _LEVEL_SETTERS: dict[str, tuple[str, ...]] = {
@@ -114,6 +116,7 @@ class JomooCoordinator(DataUpdateCoordinator[ToiletState]):
         # the toilet every N seconds so automations see fresh state.
         self.poll_interval = max(float(poll), 0.0)
         self._poll_task: asyncio.Task | None = None
+        self._reconnect_handle = None
         self.last_activity: float | None = None
         self._pending: asyncio.Task | None = None
         self._last_seen_event: asyncio.Event = asyncio.Event()
@@ -173,6 +176,9 @@ class JomooCoordinator(DataUpdateCoordinator[ToiletState]):
     async def async_disconnect(self) -> None:
         """Drop the link immediately, freeing it for the phone app."""
         self._async_cancel_idle()
+        if self._reconnect_handle is not None:
+            self._reconnect_handle.cancel()
+            self._reconnect_handle = None
         await self.client.async_disconnect()
         self._async_mark_disconnected()
 
@@ -232,6 +238,36 @@ class JomooCoordinator(DataUpdateCoordinator[ToiletState]):
         if was_available:
             self.async_set_update_error(UpdateFailed("device disconnected"))
         self._async_notify_link()
+        if self.idle_timeout <= 0 and self.client.wanted:
+            # Keep-alive mode: a dropped link is re-established automatically.
+            self._async_schedule_reconnect()
+
+    @callback
+    def _async_schedule_reconnect(self) -> None:
+        if self._reconnect_handle is not None:
+            return
+        self._reconnect_handle = self.hass.loop.call_later(
+            RECONNECT_DELAY, self._async_reconnect_tick
+        )
+
+    @callback
+    def _async_reconnect_tick(self) -> None:
+        self._reconnect_handle = None
+        if self.client.connected or not self.client.wanted or self.idle_timeout > 0:
+            return
+        self.hass.async_create_background_task(
+            self._async_reconnect(), "jomoo reconnect"
+        )
+
+    async def _async_reconnect(self) -> None:
+        while (
+            not self.client.connected
+            and self.client.wanted
+            and self.idle_timeout <= 0
+        ):
+            if await self.async_connect():
+                return
+            await asyncio.sleep(RECONNECT_DELAY)
 
     @callback
     def _async_touch(self) -> None:
