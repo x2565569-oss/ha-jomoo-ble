@@ -235,8 +235,6 @@ class JomooOptionsFlow(OptionsFlow):
         )
         current_idle = entry.options.get(
             CONF_IDLE_DISCONNECT,
-    CONF_POLL_INTERVAL,
-    POLL_DISABLED,
             entry.data.get(CONF_IDLE_DISCONNECT, DEFAULT_IDLE_DISCONNECT),
         )
         current_poll = entry.options.get(

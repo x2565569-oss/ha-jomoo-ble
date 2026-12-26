@@ -86,8 +86,6 @@ class JomooCoordinator(DataUpdateCoordinator[ToiletState]):
         )
         idle = entry.options.get(
             CONF_IDLE_DISCONNECT,
-    CONF_POLL_INTERVAL,
-    POLL_DISABLED,
             entry.data.get(CONF_IDLE_DISCONNECT, DEFAULT_IDLE_DISCONNECT),
         )
         # No periodic updates: ``update_interval=None`` plus an on-demand link.
