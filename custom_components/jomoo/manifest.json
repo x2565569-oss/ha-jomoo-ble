@@ -19,15 +19,25 @@
       "connectable": true
     }
   ],
-  "categories": ["health_wellbeing"],
-  "codeowners": ["@y17920"],
+  "categories": [
+    "health_wellbeing"
+  ],
+  "codeowners": [
+    "@y17920"
+  ],
   "config_flow": true,
-  "dependencies": ["bluetooth"],
+  "dependencies": [
+    "bluetooth"
+  ],
   "documentation": "https://github.com/y17920/ha-jomoo-ble",
   "integration_type": "device",
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/y17920/ha-jomoo-ble/issues",
-  "loggers": ["custom_components.jomoo"],
-  "requirements": ["bleak-retry-connector>=3.5.0"],
-  "version": "0.1.1"
+  "loggers": [
+    "custom_components.jomoo"
+  ],
+  "requirements": [
+    "bleak-retry-connector>=3.5.0"
+  ],
+  "version": "0.1.2"
 }

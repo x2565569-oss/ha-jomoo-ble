@@ -52,6 +52,11 @@ class JomooBleClient:
     ) -> None:
         self.hass = hass
         self.address = address
+        # Home Assistant's bluetooth stack keys advertisements by the MAC as
+        # reported by the scanner (upper case for BlueZ and ESPHome proxies),
+        # while config entries store the lower case form.  Lookups and callback
+        # matchers must therefore use the upper case variant.
+        self._bt_address = address.upper()
         self._on_notification = on_notification
         self._on_disconnect = on_disconnect
         self._connect_timeout = connect_timeout
@@ -87,10 +92,12 @@ class JomooBleClient:
         async with self._connect_lock:
             if self.connected:
                 return
-            device = async_ble_device_from_address(self.hass, self.address, connectable=True)
+            device = async_ble_device_from_address(
+                self.hass, self._bt_address, connectable=True
+            )
             if device is None:
                 raise JomooConnectionError(f"{self.address} is not in range")
-            await close_stale_connections_by_address(self.address)
+            await close_stale_connections_by_address(self._bt_address)
             _LOGGER.debug("Connecting to %s", self.address)
             try:
                 client = await establish_connection(
@@ -145,7 +152,7 @@ class JomooBleClient:
         self._unregister_callback = async_register_callback(
             self.hass,
             _on_advertisement,
-            BluetoothCallbackMatcher(address=self.address, connectable=True),
+            BluetoothCallbackMatcher(address=self._bt_address, connectable=True),
             BluetoothScanningMode.PASSIVE,
         )
 

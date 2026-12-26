@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import re
 from typing import Any
 
 import voluptuous as vol
@@ -17,7 +18,6 @@ from homeassistant.config_entries import (
 )
 from homeassistant.const import CONF_ADDRESS
 from homeassistant.core import callback
-from homeassistant.helpers.device_registry import format_mac
 
 from .const import (
     CONF_CONNECT_TIMEOUT,
@@ -52,7 +52,9 @@ def _normalise_mac(value: str) -> str | None:
         int(cleaned.replace(":", ""), 16)
     except ValueError:
         return None
-    return format_mac(cleaned)
+    # Home Assistant's bluetooth stack keys advertisements by the upper case
+    # MAC that scanners report, so store the canonical form in that case.
+    return cleaned
 
 
 def _is_jomoo(info: BluetoothServiceInfoBleak) -> bool:
@@ -65,19 +67,31 @@ def _type_code(info: BluetoothServiceInfoBleak) -> str | None:
 
     The mini program reads three bytes at offset 9 of the raw advertisement as
     the type code (``jmZtmxm``).  ``manufacturer_data`` values exclude the
-    2 byte company id, so the value is looked up by its byte length and the
-    code is taken from a service data payload as a fallback.
+    2 byte company id, so the same bytes live at offset 7 of that payload.
+    Older models put the code at offset 2 instead, so every plausible position
+    is tried and the first value known to the profile registry wins.  The
+    advertised name (``JOMOO_SMART_234856``) carries the code as a last resort.
     """
     advertisement = info.advertisement
+    candidates: list[str] = []
     for payload in advertisement.service_data.values():
         if len(payload) >= 3:
-            return bytes(payload[:3]).hex()
+            candidates.append(bytes(payload[:3]).hex())
     for payload in advertisement.manufacturer_data.values():
         if len(payload) in (3, 4):
-            return bytes(payload[:3]).hex()
+            candidates.append(bytes(payload[:3]).hex())
         if len(payload) >= 6:
-            return bytes(payload[2:5]).hex()
-    return None
+            candidates.append(bytes(payload[2:5]).hex())
+        if len(payload) >= 10:
+            candidates.append(bytes(payload[7:10]).hex())
+    name = info.name or advertisement.local_name or ""
+    match = re.search(r"(\d{6})", name)
+    if match:
+        candidates.append(match.group(1))
+    for candidate in candidates:
+        if candidate in PROFILES:
+            return candidate
+    return candidates[0] if candidates else None
 
 
 class JomooConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -96,7 +110,7 @@ class JomooConfigFlow(ConfigFlow, domain=DOMAIN):
         if not _is_jomoo(discovery_info):
             return self.async_abort(reason="not_jomoo")
 
-        address = format_mac(discovery_info.address)
+        address = discovery_info.address.upper()
         await self.async_set_unique_id(address)
         self._abort_if_unique_id_configured()
 
@@ -143,7 +157,7 @@ class JomooConfigFlow(ConfigFlow, domain=DOMAIN):
                 return await self.async_step_manual()
         else:
             discovered = {
-                format_mac(info.address): f"{info.name or 'JOMOO'} ({info.address})"
+                info.address.upper(): f"{info.name or 'JOMOO'} ({info.address})"
                 for info in async_discovered_service_info(self.hass, connectable=True)
                 if _is_jomoo(info)
             }
@@ -166,7 +180,7 @@ class JomooConfigFlow(ConfigFlow, domain=DOMAIN):
             return self._async_create_entry()
         type_code = None
         for info in async_discovered_service_info(self.hass, connectable=True):
-            if format_mac(info.address) == self._address:
+            if info.address.upper() == self._address:
                 type_code = _type_code(info)
                 break
         profile = DeviceProfile.from_type_code(type_code)
