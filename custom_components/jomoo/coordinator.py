@@ -35,7 +35,7 @@ from .protocol.toilet import build_full_param_frame, clean_mode_name
 
 _LOGGER = logging.getLogger(__name__)
 
-FRAME_GAP = 0.08
+FRAME_GAP = 0.6
 # How long a "refresh state" request waits for the device to answer.
 REFRESH_TIMEOUT = 2.0
 
@@ -409,9 +409,20 @@ class JomooCoordinator(DataUpdateCoordinator[ToiletState]):
         frames = list(self.protocol.initial_frames() if initial else ())
         frames.extend(self.protocol.poll_frames())
         try:
+            self._last_seen_event.clear()
             for frame in frames:
                 await self.async_send_raw(frame)
                 await asyncio.sleep(FRAME_GAP)
+            if not self._last_seen_event.is_set():
+                try:
+                    await asyncio.wait_for(self._last_seen_event.wait(), 1.5)
+                except TimeoutError:
+                    # The toilet drops frames that arrive back to back, so the
+                    # first burst can be ignored: retry the whole set once.
+                    _LOGGER.debug("No reply from %s, retrying queries", self.address)
+                    for frame in frames:
+                        await self.async_send_raw(frame)
+                        await asyncio.sleep(FRAME_GAP)
         except JomooConnectionError:
             _LOGGER.debug("State refresh failed for %s", self.address)
 
