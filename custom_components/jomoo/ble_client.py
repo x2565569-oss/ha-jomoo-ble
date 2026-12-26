@@ -61,7 +61,7 @@ class JomooBleClient:
         self._bt_address = address.upper()
         # Ring buffer of recent GATT traffic, surfaced through diagnostics so
         # unsupported models can be diagnosed without turning on debug logs.
-        self.recent_frames: deque[tuple[str, str, float]] = deque(maxlen=60)
+        self.recent_frames: deque[tuple[str, str, float]] = deque(maxlen=200)
         self._on_notification = on_notification
         self._on_disconnect = on_disconnect
         self._connect_timeout = connect_timeout

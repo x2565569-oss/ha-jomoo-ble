@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
+
+import voluptuous as vol
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_ADDRESS, Platform
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.exceptions import ConfigEntryNotReady
+import homeassistant.helpers.config_validation as cv
 
 from .const import DOMAIN, SUPPORTED_PROTOCOLS
 from .coordinator import JomooCoordinator
@@ -53,6 +57,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: JomooConfigEntry) -> boo
     await coordinator.async_setup()
 
     entry.runtime_data = coordinator
+    hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
+    _async_register_services(hass)
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
@@ -62,6 +68,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: JomooConfigEntry) -> boo
 async def async_unload_entry(hass: HomeAssistant, entry: JomooConfigEntry) -> bool:
     """Unload a config entry."""
     unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if unload_ok:
+        hass.data.get(DOMAIN, {}).pop(entry.entry_id, None)
     coordinator = getattr(entry, "runtime_data", None)
     if unload_ok and coordinator is not None:
         await coordinator.async_shutdown()
@@ -71,3 +79,64 @@ async def async_unload_entry(hass: HomeAssistant, entry: JomooConfigEntry) -> bo
 async def _async_update_listener(hass: HomeAssistant, entry: JomooConfigEntry) -> None:
     """Reload the entry when the options change."""
     await hass.config_entries.async_reload(entry.entry_id)
+
+
+SERVICE_SEND_RAW = "send_raw"
+SERVICE_PROBE = "probe"
+
+SEND_RAW_SCHEMA = vol.Schema(
+    {
+        vol.Required("entry_id"): cv.string,
+        vol.Required("hex"): cv.string,
+        vol.Optional("wait", default=2.0): vol.Coerce(float),
+    }
+)
+PROBE_SCHEMA = vol.Schema(
+    {
+        vol.Required("entry_id"): cv.string,
+        vol.Required("cmds"): vol.All(cv.ensure_list, [cv.string]),
+        vol.Optional("wait", default=1.2): vol.Coerce(float),
+    }
+)
+
+
+def _frames(coordinator) -> list:
+    return [list(item) for item in coordinator.client.recent_frames]
+
+
+def _async_register_services(hass: HomeAssistant) -> None:
+    """Register the low level diagnostic services (once per instance)."""
+    if hass.services.has_service(DOMAIN, SERVICE_SEND_RAW):
+        return
+
+    async def _async_send_raw(call: ServiceCall) -> dict:
+        coordinator = hass.data[DOMAIN][call.data["entry_id"]]
+        await coordinator.async_connect()
+        frame = bytes.fromhex(call.data["hex"].replace(" ", "").replace("\n", ""))
+        await coordinator.async_send_raw(frame)
+        await asyncio.sleep(call.data["wait"])
+        return {"frames": _frames(coordinator)}
+
+    async def _async_probe(call: ServiceCall) -> dict:
+        coordinator = hass.data[DOMAIN][call.data["entry_id"]]
+        await coordinator.async_connect()
+        for cmd in call.data["cmds"]:
+            value = int(cmd, 16) if isinstance(cmd, str) else int(cmd)
+            await coordinator.async_send_raw(coordinator.protocol.build(value, bytes(3)))
+            await asyncio.sleep(call.data["wait"])
+        return {"frames": _frames(coordinator)}
+
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_SEND_RAW,
+        _async_send_raw,
+        schema=SEND_RAW_SCHEMA,
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_PROBE,
+        _async_probe,
+        schema=PROBE_SCHEMA,
+        supports_response=SupportsResponse.OPTIONAL,
+    )
