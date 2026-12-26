@@ -44,4 +44,5 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry) -> dict
         },
         "available": coordinator.available,
         "state": async_redact_data(state, TO_REDACT),
+        "recent_frames": list(coordinator.client.recent_frames),
     }

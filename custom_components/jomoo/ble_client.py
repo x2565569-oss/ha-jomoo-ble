@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import time
+from collections import deque
 from collections.abc import Callable
 
 from bleak.exc import BleakError
@@ -57,6 +59,9 @@ class JomooBleClient:
         # while config entries store the lower case form.  Lookups and callback
         # matchers must therefore use the upper case variant.
         self._bt_address = address.upper()
+        # Ring buffer of recent GATT traffic, surfaced through diagnostics so
+        # unsupported models can be diagnosed without turning on debug logs.
+        self.recent_frames: deque[tuple[str, str, float]] = deque(maxlen=60)
         self._on_notification = on_notification
         self._on_disconnect = on_disconnect
         self._connect_timeout = connect_timeout
@@ -176,6 +181,7 @@ class JomooBleClient:
                 try:
                     await client.write_gatt_char(CHARACTERISTIC_UUID, frame, response=False)
                     _LOGGER.debug("TX %s: %s", self.address, frame.hex(" "))
+                    self.recent_frames.append(("TX", frame.hex(" "), round(time.time(), 1)))
                     return
                 except (TimeoutError, BleakError, EOFError) as err:
                     last_error = err
@@ -200,6 +206,7 @@ class JomooBleClient:
     @callback
     def _handle_notify(self, _sender: object, data: bytearray) -> None:
         _LOGGER.debug("RX %s: %s", self.address, bytes(data).hex(" "))
+        self.recent_frames.append(("RX", bytes(data).hex(" "), round(time.time(), 1)))
         self._on_notification(bytes(data))
 
     @callback
