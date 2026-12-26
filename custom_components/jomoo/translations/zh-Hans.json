@@ -30,64 +30,149 @@
     "step": {
       "init": {
         "title": "九牧集成选项",
-        "description": "集成不自动连接、不轮询：点击控制实体时按需连接，空闲超时后自动断开，释放蓝牙给手机小程序。空闲断开设为 0 表示保持连接直到手动断开。",
+        "description": "集成不自动连接、不轮询：点击控制实体时按需连接，空闲超时后自动断开，释放蓝牙给手机小程序。空闲断开设为 0 表示保持连接直到手动断开。 设置轮询间隔可保持连接：集成每 N 秒查询一次马桶，自动化拿到的状态保持新鲜，同时重置空闲计时器。",
         "data": {
           "connect_timeout": "连接超时（秒）",
-          "idle_disconnect": "空闲断开（秒，0 表示不断开）"
+          "idle_disconnect": "空闲断开（秒，0 表示不断开）",
+          "poll_interval": "轮询间隔（秒，0 为关闭）"
         }
       }
     }
   },
   "entity": {
     "button": {
-      "connect": { "name": "连接" },
-      "disconnect": { "name": "断开连接" },
-      "refresh_state": { "name": "刷新状态" },
-      "flush_large": { "name": "大冲" },
-      "flush_small": { "name": "小冲" },
-      "hip_wash": { "name": "臀洗" },
-      "woman_wash": { "name": "妇洗" },
-      "dry": { "name": "烘干" },
-      "dry_move": { "name": "暖风往复" },
-      "massage_wash": { "name": "按摩洗" },
-      "stop": { "name": "停止" },
-      "cover_open": { "name": "开盖" },
-      "cover_close": { "name": "关盖" },
-      "ring_open": { "name": "开座圈" },
-      "deodorization": { "name": "除臭" },
-      "bubble": { "name": "泡沫盾" },
-      "unblock": { "name": "强制冲水" },
-      "filter_reset": { "name": "滤芯复位" }
+      "connect": {
+        "name": "连接"
+      },
+      "disconnect": {
+        "name": "断开连接"
+      },
+      "refresh_state": {
+        "name": "刷新状态"
+      },
+      "flush_large": {
+        "name": "大冲"
+      },
+      "flush_small": {
+        "name": "小冲"
+      },
+      "hip_wash": {
+        "name": "臀洗"
+      },
+      "woman_wash": {
+        "name": "妇洗"
+      },
+      "dry": {
+        "name": "烘干"
+      },
+      "dry_move": {
+        "name": "暖风往复"
+      },
+      "massage_wash": {
+        "name": "按摩洗"
+      },
+      "stop": {
+        "name": "停止"
+      },
+      "cover_open": {
+        "name": "开盖"
+      },
+      "cover_close": {
+        "name": "关盖"
+      },
+      "ring_open": {
+        "name": "开座圈"
+      },
+      "deodorization": {
+        "name": "除臭"
+      },
+      "bubble": {
+        "name": "泡沫盾"
+      },
+      "unblock": {
+        "name": "强制冲水"
+      },
+      "filter_reset": {
+        "name": "滤芯复位"
+      }
     },
     "select": {
-      "water_temp": { "name": "水温档位" },
-      "seat_temp": { "name": "座温档位" },
-      "air_temp": { "name": "风温档位" },
-      "wind_speed": { "name": "风速档位" },
-      "hipwash_position": { "name": "臀洗喷嘴位置" },
-      "hipwash_pressure": { "name": "臀洗水压" },
-      "woman_position": { "name": "妇洗喷嘴位置" },
-      "woman_pressure": { "name": "妇洗水压" },
-      "auto_cover_sensitive": { "name": "自动翻盖灵敏度" },
-      "flip_sense_distance": { "name": "翻盖感应距离" }
+      "water_temp": {
+        "name": "水温档位"
+      },
+      "seat_temp": {
+        "name": "座温档位"
+      },
+      "air_temp": {
+        "name": "风温档位"
+      },
+      "wind_speed": {
+        "name": "风速档位"
+      },
+      "hipwash_position": {
+        "name": "臀洗喷嘴位置"
+      },
+      "hipwash_pressure": {
+        "name": "臀洗水压"
+      },
+      "woman_position": {
+        "name": "妇洗喷嘴位置"
+      },
+      "woman_pressure": {
+        "name": "妇洗水压"
+      },
+      "auto_cover_sensitive": {
+        "name": "自动翻盖灵敏度"
+      },
+      "flip_sense_distance": {
+        "name": "翻盖感应距离"
+      }
     },
     "switch": {
-      "auto_flush": { "name": "自动冲水" },
-      "auto_cover": { "name": "自动翻盖" },
-      "gesture": { "name": "手势感应" },
-      "night_light": { "name": "夜灯" },
-      "light_sensor": { "name": "光感夜灯" },
-      "auto_deodorization": { "name": "自动除臭" },
-      "auto_bubble": { "name": "自动泡沫盾" },
-      "smart_power_save": { "name": "智能节电" },
-      "season_temp": { "name": "四季温感" },
-      "atmosphere_light": { "name": "氛围灯" },
-      "uv_disinfect": { "name": "UV 杀菌" },
-      "self_clean": { "name": "自清洁" },
-      "auto_close_cover_with_flush": { "name": "关盖冲厕" }
+      "auto_flush": {
+        "name": "自动冲水"
+      },
+      "auto_cover": {
+        "name": "自动翻盖"
+      },
+      "gesture": {
+        "name": "手势感应"
+      },
+      "night_light": {
+        "name": "夜灯"
+      },
+      "light_sensor": {
+        "name": "光感夜灯"
+      },
+      "auto_deodorization": {
+        "name": "自动除臭"
+      },
+      "auto_bubble": {
+        "name": "自动泡沫盾"
+      },
+      "smart_power_save": {
+        "name": "智能节电"
+      },
+      "season_temp": {
+        "name": "四季温感"
+      },
+      "atmosphere_light": {
+        "name": "氛围灯"
+      },
+      "uv_disinfect": {
+        "name": "UV 杀菌"
+      },
+      "self_clean": {
+        "name": "自清洁"
+      },
+      "auto_close_cover_with_flush": {
+        "name": "关盖冲厕"
+      }
     },
     "sensor": {
-      "remain_time": { "name": "洗护剩余时间" },
+      "remain_time": {
+        "name": "洗护剩余时间"
+      },
       "mode": {
         "name": "当前模式",
         "state": {
@@ -105,17 +190,35 @@
           "standby": "待机"
         }
       },
-      "filter_life": { "name": "滤芯剩余" },
-      "fault": { "name": "故障状态" }
+      "filter_life": {
+        "name": "滤芯剩余"
+      },
+      "fault": {
+        "name": "故障状态"
+      }
     },
     "binary_sensor": {
-      "seat_occupied": { "name": "着座" },
-      "cover_closed": { "name": "盖板关闭" },
-      "drying": { "name": "烘干中" },
-      "deodorizing": { "name": "除臭中" },
-      "water_shortage": { "name": "缺水" },
-      "filter_exhausted": { "name": "滤芯耗尽" },
-      "over_temperature": { "name": "超温" }
+      "seat_occupied": {
+        "name": "着座"
+      },
+      "cover_closed": {
+        "name": "盖板关闭"
+      },
+      "drying": {
+        "name": "烘干中"
+      },
+      "deodorizing": {
+        "name": "除臭中"
+      },
+      "water_shortage": {
+        "name": "缺水"
+      },
+      "filter_exhausted": {
+        "name": "滤芯耗尽"
+      },
+      "over_temperature": {
+        "name": "超温"
+      }
     }
   },
   "exceptions": {

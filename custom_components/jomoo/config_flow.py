@@ -22,6 +22,8 @@ from homeassistant.core import callback
 from .const import (
     CONF_CONNECT_TIMEOUT,
     CONF_IDLE_DISCONNECT,
+    CONF_POLL_INTERVAL,
+    POLL_DISABLED,
     DEFAULT_CONNECT_TIMEOUT,
     DEFAULT_IDLE_DISCONNECT,
     DOMAIN,
@@ -233,7 +235,13 @@ class JomooOptionsFlow(OptionsFlow):
         )
         current_idle = entry.options.get(
             CONF_IDLE_DISCONNECT,
+    CONF_POLL_INTERVAL,
+    POLL_DISABLED,
             entry.data.get(CONF_IDLE_DISCONNECT, DEFAULT_IDLE_DISCONNECT),
+        )
+        current_poll = entry.options.get(
+            CONF_POLL_INTERVAL,
+            entry.data.get(CONF_POLL_INTERVAL, POLL_DISABLED),
         )
         return self.async_show_form(
             step_id="init",
@@ -246,6 +254,10 @@ class JomooOptionsFlow(OptionsFlow):
                     vol.Required(CONF_IDLE_DISCONNECT, default=current_idle): vol.All(
                         vol.Coerce(int),
                         vol.Range(min=MIN_IDLE_DISCONNECT, max=MAX_IDLE_DISCONNECT),
+                    ),
+                    vol.Required(CONF_POLL_INTERVAL, default=current_poll): vol.All(
+                        vol.Coerce(int),
+                        vol.Range(min=POLL_DISABLED, max=MAX_POLL_INTERVAL),
                     ),
                 }
             ),

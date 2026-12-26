@@ -30,64 +30,149 @@
     "step": {
       "init": {
         "title": "JOMOO options",
-        "description": "The integration neither connects nor polls by itself: using a control entity connects on demand, and the link is released once it has been idle for the configured time so the phone app can use the toilet. Set the idle timeout to 0 to keep the link open until disconnected manually.",
+        "description": "The integration neither connects nor polls by itself: using a control entity connects on demand, and the link is released once it has been idle for the configured time so the phone app can use the toilet. Set the idle timeout to 0 to keep the link open until disconnected manually. Set the poll interval to keep the link alive: the integration queries the toilet every N seconds, which refreshes the state for automations and resets the idle timer.",
         "data": {
           "connect_timeout": "Connection timeout (seconds)",
-          "idle_disconnect": "Idle timeout (seconds, 0 disables)"
+          "idle_disconnect": "Idle timeout (seconds, 0 disables)",
+          "poll_interval": "Poll interval (seconds, 0 disables)"
         }
       }
     }
   },
   "entity": {
     "button": {
-      "connect": { "name": "Connect" },
-      "disconnect": { "name": "Disconnect" },
-      "refresh_state": { "name": "Refresh state" },
-      "flush_large": { "name": "Large flush" },
-      "flush_small": { "name": "Small flush" },
-      "hip_wash": { "name": "Hip wash" },
-      "woman_wash": { "name": "Woman wash" },
-      "dry": { "name": "Dry" },
-      "dry_move": { "name": "Oscillating dry" },
-      "massage_wash": { "name": "Massage wash" },
-      "stop": { "name": "Stop" },
-      "cover_open": { "name": "Open lid" },
-      "cover_close": { "name": "Close lid" },
-      "ring_open": { "name": "Open seat" },
-      "deodorization": { "name": "Deodorize" },
-      "bubble": { "name": "Foam shield" },
-      "unblock": { "name": "Force flush" },
-      "filter_reset": { "name": "Reset filter" }
+      "connect": {
+        "name": "Connect"
+      },
+      "disconnect": {
+        "name": "Disconnect"
+      },
+      "refresh_state": {
+        "name": "Refresh state"
+      },
+      "flush_large": {
+        "name": "Large flush"
+      },
+      "flush_small": {
+        "name": "Small flush"
+      },
+      "hip_wash": {
+        "name": "Hip wash"
+      },
+      "woman_wash": {
+        "name": "Woman wash"
+      },
+      "dry": {
+        "name": "Dry"
+      },
+      "dry_move": {
+        "name": "Oscillating dry"
+      },
+      "massage_wash": {
+        "name": "Massage wash"
+      },
+      "stop": {
+        "name": "Stop"
+      },
+      "cover_open": {
+        "name": "Open lid"
+      },
+      "cover_close": {
+        "name": "Close lid"
+      },
+      "ring_open": {
+        "name": "Open seat"
+      },
+      "deodorization": {
+        "name": "Deodorize"
+      },
+      "bubble": {
+        "name": "Foam shield"
+      },
+      "unblock": {
+        "name": "Force flush"
+      },
+      "filter_reset": {
+        "name": "Reset filter"
+      }
     },
     "select": {
-      "water_temp": { "name": "Water temperature" },
-      "seat_temp": { "name": "Seat temperature" },
-      "air_temp": { "name": "Dryer temperature" },
-      "wind_speed": { "name": "Dryer speed" },
-      "hipwash_position": { "name": "Hip wash nozzle position" },
-      "hipwash_pressure": { "name": "Hip wash pressure" },
-      "woman_position": { "name": "Woman wash nozzle position" },
-      "woman_pressure": { "name": "Woman wash pressure" },
-      "auto_cover_sensitive": { "name": "Auto lid sensitivity" },
-      "flip_sense_distance": { "name": "Lid sense distance" }
+      "water_temp": {
+        "name": "Water temperature"
+      },
+      "seat_temp": {
+        "name": "Seat temperature"
+      },
+      "air_temp": {
+        "name": "Dryer temperature"
+      },
+      "wind_speed": {
+        "name": "Dryer speed"
+      },
+      "hipwash_position": {
+        "name": "Hip wash nozzle position"
+      },
+      "hipwash_pressure": {
+        "name": "Hip wash pressure"
+      },
+      "woman_position": {
+        "name": "Woman wash nozzle position"
+      },
+      "woman_pressure": {
+        "name": "Woman wash pressure"
+      },
+      "auto_cover_sensitive": {
+        "name": "Auto lid sensitivity"
+      },
+      "flip_sense_distance": {
+        "name": "Lid sense distance"
+      }
     },
     "switch": {
-      "auto_flush": { "name": "Auto flush" },
-      "auto_cover": { "name": "Auto lid" },
-      "gesture": { "name": "Gesture control" },
-      "night_light": { "name": "Night light" },
-      "light_sensor": { "name": "Light sensor night light" },
-      "auto_deodorization": { "name": "Auto deodorize" },
-      "auto_bubble": { "name": "Auto foam shield" },
-      "smart_power_save": { "name": "Smart power save" },
-      "season_temp": { "name": "Seasonal temperature" },
-      "atmosphere_light": { "name": "Ambient light" },
-      "uv_disinfect": { "name": "UV disinfection" },
-      "self_clean": { "name": "Self clean" },
-      "auto_close_cover_with_flush": { "name": "Close lid and flush" }
+      "auto_flush": {
+        "name": "Auto flush"
+      },
+      "auto_cover": {
+        "name": "Auto lid"
+      },
+      "gesture": {
+        "name": "Gesture control"
+      },
+      "night_light": {
+        "name": "Night light"
+      },
+      "light_sensor": {
+        "name": "Light sensor night light"
+      },
+      "auto_deodorization": {
+        "name": "Auto deodorize"
+      },
+      "auto_bubble": {
+        "name": "Auto foam shield"
+      },
+      "smart_power_save": {
+        "name": "Smart power save"
+      },
+      "season_temp": {
+        "name": "Seasonal temperature"
+      },
+      "atmosphere_light": {
+        "name": "Ambient light"
+      },
+      "uv_disinfect": {
+        "name": "UV disinfection"
+      },
+      "self_clean": {
+        "name": "Self clean"
+      },
+      "auto_close_cover_with_flush": {
+        "name": "Close lid and flush"
+      }
     },
     "sensor": {
-      "remain_time": { "name": "Wash remaining time" },
+      "remain_time": {
+        "name": "Wash remaining time"
+      },
       "mode": {
         "name": "Current mode",
         "state": {
@@ -105,17 +190,35 @@
           "standby": "Standby"
         }
       },
-      "filter_life": { "name": "Filter life" },
-      "fault": { "name": "Fault status" }
+      "filter_life": {
+        "name": "Filter life"
+      },
+      "fault": {
+        "name": "Fault status"
+      }
     },
     "binary_sensor": {
-      "seat_occupied": { "name": "Seat occupied" },
-      "cover_closed": { "name": "Lid closed" },
-      "drying": { "name": "Drying" },
-      "deodorizing": { "name": "Deodorizing" },
-      "water_shortage": { "name": "Water shortage" },
-      "filter_exhausted": { "name": "Filter exhausted" },
-      "over_temperature": { "name": "Over temperature" }
+      "seat_occupied": {
+        "name": "Seat occupied"
+      },
+      "cover_closed": {
+        "name": "Lid closed"
+      },
+      "drying": {
+        "name": "Drying"
+      },
+      "deodorizing": {
+        "name": "Deodorizing"
+      },
+      "water_shortage": {
+        "name": "Water shortage"
+      },
+      "filter_exhausted": {
+        "name": "Filter exhausted"
+      },
+      "over_temperature": {
+        "name": "Over temperature"
+      }
     }
   },
   "exceptions": {

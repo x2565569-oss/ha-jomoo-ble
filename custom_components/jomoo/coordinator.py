@@ -22,6 +22,8 @@ from .ble_client import JomooBleClient, JomooConnectionError
 from .const import (
     CONF_CONNECT_TIMEOUT,
     CONF_IDLE_DISCONNECT,
+    CONF_POLL_INTERVAL,
+    POLL_DISABLED,
     DEFAULT_CONNECT_TIMEOUT,
     DEFAULT_IDLE_DISCONNECT,
     DOMAIN,
@@ -84,6 +86,8 @@ class JomooCoordinator(DataUpdateCoordinator[ToiletState]):
         )
         idle = entry.options.get(
             CONF_IDLE_DISCONNECT,
+    CONF_POLL_INTERVAL,
+    POLL_DISABLED,
             entry.data.get(CONF_IDLE_DISCONNECT, DEFAULT_IDLE_DISCONNECT),
         )
         # No periodic updates: ``update_interval=None`` plus an on-demand link.
@@ -104,6 +108,14 @@ class JomooCoordinator(DataUpdateCoordinator[ToiletState]):
         self.data = ToiletState()
         self.available = False
         self.idle_timeout = max(float(idle), 0.0)
+        poll = entry.options.get(
+            CONF_POLL_INTERVAL,
+            entry.data.get(CONF_POLL_INTERVAL, POLL_DISABLED),
+        )
+        # 0 disables polling; a positive value keeps the link alive by querying
+        # the toilet every N seconds so automations see fresh state.
+        self.poll_interval = max(float(poll), 0.0)
+        self._poll_task: asyncio.Task | None = None
         self.last_activity: float | None = None
         self._pending: asyncio.Task | None = None
         self._last_seen_event: asyncio.Event = asyncio.Event()
@@ -209,9 +221,13 @@ class JomooCoordinator(DataUpdateCoordinator[ToiletState]):
         # Same as the mini program's onDeviceReady(): the handshake frames are
         # sent first, then a full state query right after the link comes up.
         self._async_schedule_refresh(0.0, initial=True)
+        self._async_start_poll()
 
     @callback
     def _async_mark_disconnected(self) -> None:
+        if self._poll_task is not None:
+            self._poll_task.cancel()
+            self._poll_task = None
         was_available = self.available
         self.available = False
         self.last_activity = None
@@ -251,6 +267,29 @@ class JomooCoordinator(DataUpdateCoordinator[ToiletState]):
             return
         _LOGGER.debug("Releasing idle connection to %s", self.address)
         self.hass.async_create_task(self.async_disconnect(), "jomoo idle disconnect")
+
+    @callback
+    def _async_start_poll(self) -> None:
+        """Keep querying the toilet while a poll interval is configured."""
+        if self.poll_interval <= 0:
+            return
+        if self._poll_task is not None and not self._poll_task.done():
+            return
+        self._poll_task = self.hass.async_create_background_task(
+            self._async_poll_loop(), "jomoo poll"
+        )
+
+    async def _async_poll_loop(self) -> None:
+        while self.client.connected and self.poll_interval > 0:
+            await asyncio.sleep(self.poll_interval)
+            if not self.client.connected:
+                break
+            try:
+                for frame in self.protocol.poll_frames():
+                    await self.async_send_raw(frame)
+                    await asyncio.sleep(FRAME_GAP)
+            except (JomooConnectionError, asyncio.CancelledError):
+                break
 
     def decode(self, data: bytes) -> list[tuple[int, bytes]]:
         """Split a notification into ``(cmd, payload)`` pairs."""
