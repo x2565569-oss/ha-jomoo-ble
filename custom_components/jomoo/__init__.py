@@ -63,9 +63,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: JomooConfigEntry) -> boo
     if coordinator.idle_timeout <= 0:
         # Keep-alive mode: the link is never released automatically, so open
         # it right away (and reconnect after every restart) for automations.
-        entry.async_create_background_task(
-            hass, coordinator.async_connect(), "jomoo auto connect"
-        )
+        async def _auto_connect() -> None:
+            if not await coordinator.async_connect():
+                coordinator._async_schedule_reconnect()  # noqa: SLF001
+
+        entry.async_create_background_task(hass, _auto_connect(), "jomoo auto connect")
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))

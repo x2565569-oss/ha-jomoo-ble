@@ -51,6 +51,7 @@ class JomooBleClient:
         on_notification: Callable[[bytes], None],
         on_disconnect: Callable[[], None],
         connect_timeout: float = 20.0,
+        on_connected: Callable[[], None] | None = None,
     ) -> None:
         self.hass = hass
         self.address = address
@@ -64,6 +65,7 @@ class JomooBleClient:
         self.recent_frames: deque[tuple[str, str, float]] = deque(maxlen=200)
         self._on_notification = on_notification
         self._on_disconnect = on_disconnect
+        self._on_connected = on_connected
         self._connect_timeout = connect_timeout
         self._client: BleakClientWithServiceCache | None = None
         self._write_lock = asyncio.Lock()
@@ -122,6 +124,8 @@ class JomooBleClient:
                 await self.async_disconnect()
                 raise JomooConnectionError(f"notify failed: {err}") from err
             _LOGGER.debug("Connected to %s", self.address)
+            if self._on_connected is not None:
+                self._on_connected()
 
     async def async_disconnect(self) -> None:
         """Tear the link down without triggering a reconnect."""

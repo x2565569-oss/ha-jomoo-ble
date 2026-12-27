@@ -128,6 +128,7 @@ class JomooCoordinator(DataUpdateCoordinator[ToiletState]):
             self._async_handle_notification,
             self._async_handle_disconnect,
             connect_timeout=float(connect_timeout),
+            on_connected=self._async_mark_connected,
         )
 
     # --- coordinator API ------------------------------------------------
