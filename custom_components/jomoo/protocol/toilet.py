@@ -230,7 +230,24 @@ def build_action(cmd: int, *, woman: bool = False, state=None) -> bytes:
     b1 = (g("smart_power_save") << 7) | (nozzle << 4) | g("seat_temp_level")
     b2 = (g("light_sensor") << 7) | (pressure << 4) | g("air_temp_level")
     b3 = g("wide_wash_level") << 4
-    payload = bytes((b0 & 0xFF, b1 & 0xFF, b2 & 0xFF, b3 & 0xFF))
+    wind = g("wind_speed_level") << 4
+    # The mini program always sends 11 payload bytes (total 19, len byte 15):
+    # settings, 0, wind speed, clean seconds (2), dry seconds (2), mode/user.
+    payload = bytes(
+        (
+            b0 & 0xFF,
+            b1 & 0xFF,
+            b2 & 0xFF,
+            b3 & 0xFF,
+            0,
+            wind & 0xFF,
+            0,
+            0,
+            0,
+            0,
+            0,
+        )
+    )
     return encode_frame(cmd, payload)
 
 
