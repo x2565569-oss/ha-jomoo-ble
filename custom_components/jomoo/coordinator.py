@@ -498,29 +498,22 @@ class JomooCoordinator(DataUpdateCoordinator[ToiletState]):
         return not (getattr(self.data, "cover_run", 0) or getattr(self.data, "ring_run", 0))
 
     async def _async_action_worker(self) -> None:
-        """Deliver queued actions by re-opening the link like the phone app does."""
+        """Send queued actions, retrying until the toilet echoes them back."""
         while self._pending_actions:
             cmd, frame, deadline = self._pending_actions[0]
             delivered = False
-            attempt = 0
             while time.monotonic() < deadline and not delivered:
-                attempt += 1
-                # The app opens a fresh link before acting; the toilet only
-                # listens for the first seconds of a connection.
-                if self.client.connected:
-                    await self.async_disconnect()
-                    await asyncio.sleep(0.4)
-                await self.async_connect()
-                await asyncio.sleep(1.2)
+                if not self.client.connected:
+                    await self.async_connect()
+                    await asyncio.sleep(1.0)
                 sent_at = time.monotonic()
                 await self.async_send_raw(frame)
-                while time.monotonic() - sent_at < 2.5:
+                while time.monotonic() - sent_at < 2.0:
                     if self._last_ack > sent_at:
                         delivered = True
                         break
                     await asyncio.sleep(0.05)
                 if not delivered:
-                    _LOGGER.debug("Action %s attempt %s not acknowledged", cmd, attempt)
                     await asyncio.sleep(1.5)
             if delivered:
                 _LOGGER.debug("Action %s acknowledged by the toilet", cmd)
