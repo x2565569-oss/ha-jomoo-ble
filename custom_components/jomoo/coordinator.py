@@ -161,6 +161,10 @@ class JomooCoordinator(DataUpdateCoordinator[ToiletState]):
     async def async_connect(self) -> bool:
         """Open the link on demand and request a first state report."""
         if self.client.connected:
+            # The link may already be up (e.g. reconnected by the transport):
+            # make sure availability, the first query and polling are armed.
+            if not self.available:
+                self._async_mark_connected()
             self._async_schedule_idle()
             return True
         try:
