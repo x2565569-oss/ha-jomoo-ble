@@ -45,7 +45,7 @@ ACTION_GAP = 2.0
 # The toilet only listens while it is awake (shortly after someone uses it).
 # Keep re-sending an action until the device echoes it back.
 ACTION_RETRY_INTERVAL = 0.8
-ACTION_QUEUE_WINDOW = 60.0
+ACTION_QUEUE_WINDOW = 180.0
 # Any non-broadcast reply means the toilet is awake and listening.
 AWAKE_FRESH = 1.5
 # Replies that prove the toilet processed a frame (not the idle broadcasts).
