@@ -75,7 +75,7 @@ def encode_frame(
     src: int = XM_APP_ADDRESS,
     dst: int = ADDR_TOILET,
     *,
-    escaped: bool = True,
+    escaped: bool = False,
 ) -> bytes:
     """Build a protocol frame for *cmd* with *payload*."""
     if not 0 <= cmd <= 0xFF:
