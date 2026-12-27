@@ -31,6 +31,11 @@ from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 
 from .const import CHARACTERISTIC_UUID, SERVICE_UUID
 
+EXTRA_NOTIFY_UUIDS = (
+    "0000f002-0000-1000-8000-00805f9b34fb",
+    "00010203-0405-0607-0809-0a0b0c0d2b11",
+)
+
 _LOGGER = logging.getLogger(__name__)
 
 WRITE_TIMEOUT = 10.0
@@ -112,7 +117,6 @@ class JomooBleClient:
                     device,
                     self.address,
                     disconnected_callback=self._handle_disconnect,
-                    services=[SERVICE_UUID],
                     timeout=self._connect_timeout,
                 )
             except (BleakError, TimeoutError) as err:
@@ -123,6 +127,13 @@ class JomooBleClient:
             except (BleakError, EOFError) as err:
                 await self.async_disconnect()
                 raise JomooConnectionError(f"notify failed: {err}") from err
+            # The mini program also listens on the vendor channels; subscribe
+            # best effort so the toilet sees the same setup as the phone app.
+            for uuid in EXTRA_NOTIFY_UUIDS:
+                try:
+                    await client.start_notify(uuid, self._handle_notify)
+                except (BleakError, EOFError, ValueError, Exception):
+                    pass
             _LOGGER.debug("Connected to %s", self.address)
             if self._on_connected is not None:
                 self._on_connected()
