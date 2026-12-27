@@ -498,16 +498,23 @@ class JomooCoordinator(DataUpdateCoordinator[ToiletState]):
         return not (getattr(self.data, "cover_run", 0) or getattr(self.data, "ring_run", 0))
 
     async def _async_action_worker(self) -> None:
-        """Send queued actions, retrying until the toilet echoes them back."""
+        """Keep retrying until the toilet is reachable and echoes the action."""
         while self._pending_actions:
             cmd, frame, deadline = self._pending_actions[0]
             delivered = False
             while time.monotonic() < deadline and not delivered:
                 if not self.client.connected:
-                    await self.async_connect()
+                    if not await self.async_connect():
+                        await asyncio.sleep(2.0)
+                        continue
+                    await asyncio.sleep(0.3)
+                try:
+                    sent_at = time.monotonic()
+                    await self.async_send_raw(frame)
+                except Exception as err:  # noqa: BLE001
+                    _LOGGER.debug("Sending %s failed: %s", cmd, err)
                     await asyncio.sleep(1.0)
-                sent_at = time.monotonic()
-                await self.async_send_raw(frame)
+                    continue
                 while time.monotonic() - sent_at < 2.0:
                     if self._last_ack > sent_at:
                         delivered = True
