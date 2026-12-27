@@ -322,8 +322,13 @@ class JomooCoordinator(DataUpdateCoordinator[ToiletState]):
                 for frame in self.protocol.poll_frames():
                     await self.async_send_raw(frame)
                     await asyncio.sleep(FRAME_GAP)
-            except (JomooConnectionError, asyncio.CancelledError):
+            except asyncio.CancelledError:
                 break
+            except JomooConnectionError:
+                break
+            except Exception as err:  # noqa: BLE001 - polling must never die
+                _LOGGER.debug("Poll failed for %s: %s", self.address, err)
+                await asyncio.sleep(self.poll_interval)
 
     def decode(self, data: bytes) -> list[tuple[int, bytes]]:
         """Split a notification into ``(cmd, payload)`` pairs."""
@@ -336,6 +341,9 @@ class JomooCoordinator(DataUpdateCoordinator[ToiletState]):
     def _async_handle_notification(self, data: bytes) -> None:
         self._last_seen_event.set()
         self._async_touch()
+        # Any report proves the link is alive: recover from an earlier write
+        # error instead of staying unavailable until the next reconnect.
+        self.available = True
         changed = False
         for cmd, payload in self.decode(data):
             kind = self.protocol.apply(self.data, cmd, payload)
