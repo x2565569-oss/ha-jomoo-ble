@@ -42,6 +42,12 @@ FRAME_GAP = 0.6
 # The toilet drops action frames that arrive right after another frame; keep
 # the link quiet for this long before sending one.
 ACTION_GAP = 2.0
+# The toilet only listens while it is awake (shortly after someone uses it).
+# Keep re-sending an action until the device echoes it back.
+ACTION_RETRY_INTERVAL = 2.0
+ACTION_RETRY_WINDOW = 24.0
+# Replies that prove the toilet processed a frame (not the idle broadcasts).
+ACK_COMMANDS = frozenset({0xFA, 0xEC, 0x20})
 # How long a "refresh state" request waits for the device to answer.
 REFRESH_TIMEOUT = 6.0
 # How long to keep listening for the toilet's (slow) replies.
@@ -132,6 +138,7 @@ class JomooCoordinator(DataUpdateCoordinator[ToiletState]):
         self._settings_store = Store(hass, 1, f"jomoo_{entry.entry_id}_settings")
         self._settings_snapshot: dict[str, Any] = {}
         self._last_tx = 0.0
+        self._last_ack = 0.0
         if hasattr(self.protocol, "state"):
             self.protocol.state = self.data
         self.available = False
@@ -392,6 +399,9 @@ class JomooCoordinator(DataUpdateCoordinator[ToiletState]):
     @callback
     def _async_handle_notification(self, data: bytes) -> None:
         self._last_seen_event.set()
+        for cmd, _payload in self.decode(data):
+            if cmd in ACK_COMMANDS:
+                self._last_ack = time.monotonic()
         self._async_touch()
         # Any report proves the link is alive: recover from an earlier write
         # error instead of staying unavailable until the next reconnect.
@@ -465,7 +475,22 @@ class JomooCoordinator(DataUpdateCoordinator[ToiletState]):
             frame = encode_frame(cmd)
         else:
             frame = self.protocol.build(cmd)  # type: ignore[attr-defined]
-        await self.async_send_raw(frame)
+        deadline = time.monotonic() + ACTION_RETRY_WINDOW
+        while True:
+            sent_at = time.monotonic()
+            await self.async_send_raw(frame)
+            acked = False
+            while time.monotonic() - sent_at < ACTION_RETRY_INTERVAL:
+                if self._last_ack > sent_at:
+                    acked = True
+                    break
+                await asyncio.sleep(0.1)
+            if acked:
+                _LOGGER.debug("Action %s acknowledged by the toilet", cmd)
+                break
+            if time.monotonic() >= deadline:
+                _LOGGER.debug("Action %s never acknowledged", cmd)
+                break
         self._async_schedule_refresh()
 
     async def async_send_sub_action(self, sub: int, value: int) -> None:
