@@ -443,6 +443,8 @@ def _parse_fa(payload: bytes) -> dict[str, Any]:
         "filter_life_alarm_enable": b12 & 0x01,
         "filter_insufficient": (b12 >> 1) & 0x01,
         "auto_bubble": (b12 >> 3) & 0x01,
+        "open_loop_bubble": (b12 >> 4) & 0x01,
+        "pre_wetting": (b12 >> 5) & 0x01,
     }
     if len(payload) >= 6:
         values["self_clean"] = payload[5] & 0x01

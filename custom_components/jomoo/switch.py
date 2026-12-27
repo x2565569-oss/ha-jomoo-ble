@@ -12,7 +12,15 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import SUB_AUTO_CLOSE_COVER_FLUSH, SUB_COVER_FLUSH_OFF, SUB_COVER_FLUSH_ON
+from .const import (
+    FC_SUB_PRE_WETTING,
+    SUB_AUTO_CLOSE_COVER_FLUSH,
+    SUB_BUBBLE,
+    SUB_COVER_FLUSH_OFF,
+    SUB_COVER_FLUSH_ON,
+    SUB_FILTER_RESET,
+    SUB_FILTER_RESET_ENABLE,
+)
 from .coordinator import JomooCoordinator
 from .entity import JomooEntity
 
@@ -35,6 +43,26 @@ async def _set_self_clean(coordinator: JomooCoordinator, value: int) -> None:
     coordinator.async_apply_local(self_clean=value)
     build = coordinator.action_frame("self_clean" if value else "self_clean_stop")
     await coordinator.async_send_frame(build)
+
+
+async def _set_pre_wetting(coordinator: JomooCoordinator, value: int) -> None:
+    """Set "pre-wetting" through ``setPreWetting`` (0x1F / 0x30, bit 4)."""
+    coordinator.async_apply_local(pre_wetting=value)
+    await coordinator.async_send_sub_action(FC_SUB_PRE_WETTING, 4 if value else 0)
+
+
+async def _set_filter_reminder(coordinator: JomooCoordinator, value: int) -> None:
+    """Enable/disable the filter reminder (``enableFilter``; on also resets)."""
+    coordinator.async_apply_local(filter_life_alarm_enable=value)
+    await coordinator.async_send_sub_action(
+        SUB_FILTER_RESET, SUB_FILTER_RESET_ENABLE if value else 2
+    )
+
+
+async def _set_auto_bubble(coordinator: JomooCoordinator, value: int) -> None:
+    """Set "seat foaming" through ``setAutoBubble`` (0x1F / 0x20, 2=on 4=off)."""
+    coordinator.async_apply_local(auto_bubble=value)
+    await coordinator.async_send_sub_action(SUB_BUBBLE, 2 if value else 4)
 
 
 async def _set_close_cover_with_flush(coordinator: JomooCoordinator, value: int) -> None:
@@ -92,6 +120,21 @@ SWITCHES: tuple[JomooSwitchDescription, ...] = (
         state_key="auto_bubble",
         icon="mdi:blur",
         feature="has_bubble",
+        action=_set_auto_bubble,
+    ),
+    JomooSwitchDescription(
+        key="pre_wetting",
+        translation_key="pre_wetting",
+        state_key="pre_wetting",
+        icon="mdi:water-outline",
+        action=_set_pre_wetting,
+    ),
+    JomooSwitchDescription(
+        key="filter_life_alarm",
+        translation_key="filter_life_alarm",
+        state_key="filter_life_alarm_enable",
+        icon="mdi:filter-check-outline",
+        action=_set_filter_reminder,
     ),
     JomooSwitchDescription(
         key="smart_power_save",

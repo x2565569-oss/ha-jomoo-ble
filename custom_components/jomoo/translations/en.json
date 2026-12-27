@@ -167,6 +167,12 @@
       },
       "auto_close_cover_with_flush": {
         "name": "Close lid and flush"
+      },
+      "pre_wetting": {
+        "name": "Pre-wetting"
+      },
+      "filter_life_alarm": {
+        "name": "Filter replacement reminder"
       }
     },
     "sensor": {

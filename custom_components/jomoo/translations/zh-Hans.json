@@ -167,6 +167,12 @@
       },
       "auto_close_cover_with_flush": {
         "name": "关盖冲厕"
+      },
+      "pre_wetting": {
+        "name": "预湿润"
+      },
+      "filter_life_alarm": {
+        "name": "滤芯状态提醒"
       }
     },
     "sensor": {
