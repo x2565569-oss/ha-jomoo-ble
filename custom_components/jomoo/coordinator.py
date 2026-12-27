@@ -16,6 +16,7 @@ from typing import Any
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers.device_registry import format_mac
+from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .ble_client import JomooBleClient, JomooConnectionError
@@ -44,6 +45,25 @@ REFRESH_TIMEOUT = 6.0
 REPLY_WINDOW = 12.0
 # Seconds to wait before retrying a dropped link in keep-alive mode.
 RECONNECT_DELAY = 15.0
+# Settings mirrored into every action frame; remembered across restarts so an
+# action sent right after a restart still carries a valid bitmap.
+SETTINGS_FIELDS = (
+    "water_temp_level",
+    "seat_temp_level",
+    "air_temp_level",
+    "hipwash_nozzle_position",
+    "woman_nozzle_position",
+    "hipwash_water_pressure",
+    "woman_water_pressure",
+    "wide_wash_level",
+    "wind_speed_level",
+    "auto_cover",
+    "gesture",
+    "auto_flush",
+    "night_light",
+    "light_sensor",
+    "smart_power_save",
+)
 
 # Numeric state field -> (0xFC handler setter, extra leading args ...)
 _LEVEL_SETTERS: dict[str, tuple[str, ...]] = {
@@ -106,6 +126,8 @@ class JomooCoordinator(DataUpdateCoordinator[ToiletState]):
         if hasattr(self.protocol, "address"):
             self.protocol.address = self.address
         self.data = ToiletState()
+        self._settings_store = Store(hass, 1, f"jomoo_{entry.entry_id}_settings")
+        self._settings_snapshot: dict[str, Any] = {}
         if hasattr(self.protocol, "state"):
             self.protocol.state = self.data
         self.available = False
@@ -134,6 +156,23 @@ class JomooCoordinator(DataUpdateCoordinator[ToiletState]):
         )
 
     # --- coordinator API ------------------------------------------------
+    async def _async_load_settings(self) -> None:
+        stored = await self._settings_store.async_load() or {}
+        for key in SETTINGS_FIELDS:
+            if key in stored and getattr(self.data, key, None) is None:
+                setattr(self.data, key, stored[key])
+
+    @callback
+    def _async_save_settings(self) -> None:
+        snapshot = {
+            key: getattr(self.data, key)
+            for key in SETTINGS_FIELDS
+            if getattr(self.data, key) is not None
+        }
+        if snapshot and snapshot != self._settings_snapshot:
+            self._settings_snapshot = snapshot
+            self.hass.async_create_task(self._settings_store.async_save(snapshot))
+
     async def async_setup(self) -> None:
         """Register the reconnect callback without opening a connection.
 
@@ -141,6 +180,8 @@ class JomooCoordinator(DataUpdateCoordinator[ToiletState]):
         so that the toilet stays free for the phone app while HA idles.
         """
         self.client.async_register_reconnect()
+        await self._async_load_settings()
+        self.async_set_updated_data(self.data)
 
     async def async_shutdown(self) -> None:
         """Release the connection and callbacks."""
@@ -362,6 +403,7 @@ class JomooCoordinator(DataUpdateCoordinator[ToiletState]):
             self.data.resolve_optimistic()
             self.async_set_updated_data(self.data)
             self._async_notify_link()
+            self._async_save_settings()
 
     @callback
     def _async_handle_disconnect(self) -> None:
