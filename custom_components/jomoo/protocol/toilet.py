@@ -246,7 +246,7 @@ def build_bubble_frame() -> bytes:
 def build_queries() -> list[bytes]:
     """Return the queries sent right after connecting."""
     return [
-        build_query(CMD_QUERY_STATE, dst=ADDR_BROADCAST),
+        build_query(CMD_QUERY_STATE),
         build_query(CMD_QUERY_SEAT),
         build_query(CMD_QUERY_PARAMS),
         build_query(CMD_QUERY_FILTER),
@@ -256,7 +256,7 @@ def build_queries() -> list[bytes]:
 def build_poll_queries() -> list[bytes]:
     """Return the lighter queries used for the periodic poll."""
     return [
-        build_query(CMD_QUERY_STATE, dst=ADDR_BROADCAST),
+        build_query(CMD_QUERY_STATE),
         build_query(CMD_QUERY_SEAT),
     ]
 

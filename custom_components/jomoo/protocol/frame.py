@@ -18,6 +18,7 @@ import logging
 
 from ..const import (
     ADDR_APP,
+    XM_APP_ADDRESS,
     ADDR_TOILET,
     ESCAPE_MAP,
     FRAME_ESCAPE,
@@ -71,7 +72,7 @@ def unescape(payload: bytes) -> bytes:
 def encode_frame(
     cmd: int,
     payload: bytes = b"",
-    src: int = ADDR_APP,
+    src: int = XM_APP_ADDRESS,
     dst: int = ADDR_TOILET,
     *,
     escaped: bool = True,
@@ -188,4 +189,4 @@ def build_query(cmd: int, dst: int = ADDR_TOILET) -> bytes:
     Layout: ``F3 F4 08 92 dst cmd 00 00 00 00 chk FC`` — four zero payload
     bytes, so the total length is always 12.
     """
-    return encode_frame(cmd, bytes(3), dst=dst)
+    return encode_frame(cmd, bytes(4), dst=dst)

@@ -26,7 +26,10 @@ FRAME_TAIL: Final = 0xFC
 FRAME_ESCAPE: Final = 0xFD
 ESCAPE_MAP: Final = {0xFC: 0x01, 0xFD: 0x02}
 
-ADDR_APP: Final = 146  # the "phone" address used by the mini program
+ADDR_APP: Final = 146  # address constant the mini program puts in its frames
+# The toilet answers the peer address 0x22 (the dst of its own reports), so
+# frames must be sourced from here or they are silently ignored.
+XM_APP_ADDRESS: Final = 34
 ADDR_TOILET: Final = 33
 ADDR_BROADCAST: Final = 0
 ADDR_FLIP_COVER: Final = 34
