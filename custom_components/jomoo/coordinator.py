@@ -44,8 +44,10 @@ FRAME_GAP = 0.6
 ACTION_GAP = 2.0
 # The toilet only listens while it is awake (shortly after someone uses it).
 # Keep re-sending an action until the device echoes it back.
-ACTION_RETRY_INTERVAL = 2.0
-ACTION_RETRY_WINDOW = 24.0
+ACTION_RETRY_INTERVAL = 1.5
+ACTION_QUEUE_WINDOW = 60.0
+# Any non-broadcast reply means the toilet is awake and listening.
+AWAKE_FRESH = 3.0
 # Replies that prove the toilet processed a frame (not the idle broadcasts).
 ACK_COMMANDS = frozenset({0xFA, 0xEC, 0x20})
 # How long a "refresh state" request waits for the device to answer.
@@ -139,6 +141,9 @@ class JomooCoordinator(DataUpdateCoordinator[ToiletState]):
         self._settings_snapshot: dict[str, Any] = {}
         self._last_tx = 0.0
         self._last_ack = 0.0
+        self._last_awake = 0.0
+        self._pending_actions: list[tuple[object, bytes, float]] = []
+        self._action_task: asyncio.Task | None = None
         if hasattr(self.protocol, "state"):
             self.protocol.state = self.data
         self.available = False
@@ -374,6 +379,10 @@ class JomooCoordinator(DataUpdateCoordinator[ToiletState]):
 
     async def _async_poll_loop(self) -> None:
         while self.client.connected and self.poll_interval > 0:
+            if self._action_task is not None and not self._action_task.done():
+                # Keep the link quiet while an action is being delivered.
+                await asyncio.sleep(0.5)
+                continue
             await asyncio.sleep(self.poll_interval)
             if not self.client.connected:
                 break
@@ -400,6 +409,8 @@ class JomooCoordinator(DataUpdateCoordinator[ToiletState]):
     def _async_handle_notification(self, data: bytes) -> None:
         self._last_seen_event.set()
         for cmd, _payload in self.decode(data):
+            if cmd not in (0xE7, 0xEA):
+                self._last_awake = time.monotonic()
             if cmd in ACK_COMMANDS:
                 self._last_ack = time.monotonic()
         self._async_touch()
@@ -466,31 +477,52 @@ class JomooCoordinator(DataUpdateCoordinator[ToiletState]):
             raise ValueError(f"action {action!r} not supported by {self.protocol_id}")
         return builder()
 
-    async def async_send_action(self, cmd: int | str) -> None:
-        """Send a clean/dry/flush action command."""
-        await self._async_wait_quiet()
+    def _action_frame(self, cmd: int | str) -> bytes:
         if isinstance(cmd, str):
-            frame = self.action_frame(cmd)
-        elif self.protocol_id == PROTOCOL_XIAOMU:
-            frame = encode_frame(cmd)
-        else:
-            frame = self.protocol.build(cmd)  # type: ignore[attr-defined]
-        deadline = time.monotonic() + ACTION_RETRY_WINDOW
-        while True:
-            sent_at = time.monotonic()
-            await self.async_send_raw(frame)
-            acked = False
-            while time.monotonic() - sent_at < ACTION_RETRY_INTERVAL:
-                if self._last_ack > sent_at:
-                    acked = True
-                    break
-                await asyncio.sleep(0.1)
-            if acked:
+            return self.action_frame(cmd)
+        if self.protocol_id == PROTOCOL_XIAOMU:
+            return encode_frame(cmd)
+        return self.protocol.build(cmd)  # type: ignore[attr-defined]
+
+    async def async_send_action(self, cmd: int | str) -> None:
+        """Queue an action frame; it is delivered as soon as the toilet listens."""
+        frame = self._action_frame(cmd)
+        if any(p[1] == frame for p in self._pending_actions):
+            return
+        self._pending_actions.append((cmd, frame, time.monotonic() + ACTION_QUEUE_WINDOW))
+        if self._action_task is None or self._action_task.done():
+            self._action_task = self.hass.async_create_task(self._async_action_worker())
+
+    async def _async_action_worker(self) -> None:
+        """Deliver queued actions once the toilet is awake, retrying until acked."""
+        probe = next(
+            (f for f in self.protocol.poll_frames() if f[5] == 0xE9),
+            self.protocol.poll_frames()[0],
+        )
+        while self._pending_actions:
+            cmd, frame, deadline = self._pending_actions[0]
+            delivered = False
+            while time.monotonic() < deadline and not delivered:
+                if time.monotonic() - self._last_awake > AWAKE_FRESH:
+                    # Toilet idle: probe it, a reply proves it is listening.
+                    await self.async_send_raw(probe)
+                    await asyncio.sleep(0.6)
+                    continue
+                await self._async_wait_quiet()
+                sent_at = time.monotonic()
+                await self.async_send_raw(frame)
+                while time.monotonic() - sent_at < ACTION_RETRY_INTERVAL:
+                    if self._last_ack > sent_at:
+                        delivered = True
+                        break
+                    await asyncio.sleep(0.1)
+                if not delivered:
+                    await asyncio.sleep(0.4)
+            if delivered:
                 _LOGGER.debug("Action %s acknowledged by the toilet", cmd)
-                break
-            if time.monotonic() >= deadline:
-                _LOGGER.debug("Action %s never acknowledged", cmd)
-                break
+            else:
+                _LOGGER.debug("Action %s timed out waiting for the toilet", cmd)
+            self._pending_actions.pop(0)
         self._async_schedule_refresh()
 
     async def async_send_sub_action(self, sub: int, value: int) -> None:
