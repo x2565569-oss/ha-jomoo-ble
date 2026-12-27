@@ -183,7 +183,9 @@ class JomooBleClient:
             last_error: Exception | None = None
             for attempt in range(MAX_WRITE_ATTEMPTS):
                 try:
-                    await client.write_gatt_char(CHARACTERISTIC_UUID, frame, response=False)
+                    # WeChat's mini program writes with an ATT Write Request
+                    # (response=True); the toilet seems to only act on those.
+                    await client.write_gatt_char(CHARACTERISTIC_UUID, frame, response=True)
                     _LOGGER.debug("TX %s: %s", self.address, frame.hex(" "))
                     self.recent_frames.append(("TX", frame.hex(" "), round(time.time(), 1)))
                     return
