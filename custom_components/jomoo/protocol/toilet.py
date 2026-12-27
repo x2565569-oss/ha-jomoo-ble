@@ -204,13 +204,14 @@ def build_fast_param_frame(state: ToiletState, *, woman: bool = False) -> bytes:
 def build_action(cmd: int, *, woman: bool = False, state=None) -> bytes:
     """Build an action frame (action in byte 5).
 
-    The mini program repeats the current settings bitmap in the 5 payload
-    bytes of every action frame; sending them empty makes the toilet ignore
-    the command (flush included), so mirror that layout whenever we know the
-    live state.
+    The mini program repeats the current settings bitmap in the 4 payload
+    bytes of every action frame (length byte 8); sending them empty makes the
+    toilet ignore the command (flush included), so mirror that layout whenever
+    we know the live state.  An extra zero byte shifts the checksum and the
+    toilet silently drops the frame.
     """
     if state is None:
-        return encode_frame(cmd, bytes(11))
+        return encode_frame(cmd, bytes(4))
 
     def g(name: str) -> int:
         value = getattr(state, name, None)
@@ -229,7 +230,7 @@ def build_action(cmd: int, *, woman: bool = False, state=None) -> bytes:
     b1 = (g("smart_power_save") << 7) | (nozzle << 4) | g("seat_temp_level")
     b2 = (g("light_sensor") << 7) | (pressure << 4) | g("air_temp_level")
     b3 = g("wide_wash_level") << 4
-    payload = bytes((b0 & 0xFF, b1 & 0xFF, b2 & 0xFF, b3 & 0xFF, 0))
+    payload = bytes((b0 & 0xFF, b1 & 0xFF, b2 & 0xFF, b3 & 0xFF))
     return encode_frame(cmd, payload)
 
 
