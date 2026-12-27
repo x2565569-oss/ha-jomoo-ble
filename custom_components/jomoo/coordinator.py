@@ -44,10 +44,10 @@ FRAME_GAP = 0.6
 ACTION_GAP = 2.0
 # The toilet only listens while it is awake (shortly after someone uses it).
 # Keep re-sending an action until the device echoes it back.
-ACTION_RETRY_INTERVAL = 1.5
+ACTION_RETRY_INTERVAL = 0.8
 ACTION_QUEUE_WINDOW = 60.0
 # Any non-broadcast reply means the toilet is awake and listening.
-AWAKE_FRESH = 3.0
+AWAKE_FRESH = 1.5
 # Replies that prove the toilet processed a frame (not the idle broadcasts).
 ACK_COMMANDS = frozenset({0xFA, 0xEC, 0x20})
 # How long a "refresh state" request waits for the device to answer.
@@ -493,8 +493,12 @@ class JomooCoordinator(DataUpdateCoordinator[ToiletState]):
         if self._action_task is None or self._action_task.done():
             self._action_task = self.hass.async_create_task(self._async_action_worker())
 
+    def _toilet_idle(self) -> bool:
+        """True when the lid and the ring are not moving."""
+        return not (getattr(self.data, "cover_run", 0) or getattr(self.data, "ring_run", 0))
+
     async def _async_action_worker(self) -> None:
-        """Deliver queued actions once the toilet is awake, retrying until acked."""
+        """Deliver queued actions the moment the toilet answers, until acked."""
         probe = next(
             (f for f in self.protocol.poll_frames() if f[5] == 0xE9),
             self.protocol.poll_frames()[0],
@@ -503,21 +507,21 @@ class JomooCoordinator(DataUpdateCoordinator[ToiletState]):
             cmd, frame, deadline = self._pending_actions[0]
             delivered = False
             while time.monotonic() < deadline and not delivered:
-                if time.monotonic() - self._last_awake > AWAKE_FRESH:
-                    # Toilet idle: probe it, a reply proves it is listening.
+                if (
+                    time.monotonic() - self._last_awake > AWAKE_FRESH
+                    or not self._toilet_idle()
+                ):
+                    # Toilet idle or still moving: probe, a reply proves it listens.
                     await self.async_send_raw(probe)
-                    await asyncio.sleep(0.6)
+                    await asyncio.sleep(0.8)
                     continue
-                await self._async_wait_quiet()
                 sent_at = time.monotonic()
                 await self.async_send_raw(frame)
                 while time.monotonic() - sent_at < ACTION_RETRY_INTERVAL:
                     if self._last_ack > sent_at:
                         delivered = True
                         break
-                    await asyncio.sleep(0.1)
-                if not delivered:
-                    await asyncio.sleep(0.4)
+                    await asyncio.sleep(0.05)
             if delivered:
                 _LOGGER.debug("Action %s acknowledged by the toilet", cmd)
             else:
