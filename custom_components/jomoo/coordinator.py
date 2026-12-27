@@ -106,6 +106,8 @@ class JomooCoordinator(DataUpdateCoordinator[ToiletState]):
         if hasattr(self.protocol, "address"):
             self.protocol.address = self.address
         self.data = ToiletState()
+        if hasattr(self.protocol, "state"):
+            self.protocol.state = self.data
         self.available = False
         self.idle_timeout = max(float(idle), 0.0)
         poll = entry.options.get(

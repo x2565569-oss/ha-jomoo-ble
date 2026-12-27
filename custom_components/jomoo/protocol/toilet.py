@@ -201,9 +201,35 @@ def build_fast_param_frame(state: ToiletState, *, woman: bool = False) -> bytes:
     return encode_frame(CMD_PARAM_FAST, payload)
 
 
-def build_action(cmd: int, *, woman: bool = False) -> bytes:
-    """Build a clean/dry action frame (same 0x19 layout, action in byte 5)."""
-    payload = bytes(11)
+def build_action(cmd: int, *, woman: bool = False, state=None) -> bytes:
+    """Build an action frame (action in byte 5).
+
+    The mini program repeats the current settings bitmap in the 5 payload
+    bytes of every action frame; sending them empty makes the toilet ignore
+    the command (flush included), so mirror that layout whenever we know the
+    live state.
+    """
+    if state is None:
+        return encode_frame(cmd, bytes(11))
+
+    def g(name: str) -> int:
+        value = getattr(state, name, None)
+        return int(value) if value else 0
+
+    woman = woman or cmd == CMD_WOMAN_WASH
+    nozzle = g("woman_nozzle_position") if woman else g("hipwash_nozzle_position")
+    pressure = g("woman_water_pressure") if woman else g("hipwash_water_pressure")
+    b0 = (
+        (g("water_temp_level") << 4)
+        | (g("auto_cover") << 3)
+        | (g("gesture") << 2)
+        | (g("auto_flush") << 1)
+        | g("night_light")
+    )
+    b1 = (g("smart_power_save") << 7) | (nozzle << 4) | g("seat_temp_level")
+    b2 = (g("light_sensor") << 7) | (pressure << 4) | g("air_temp_level")
+    b3 = g("wide_wash_level") << 4
+    payload = bytes((b0 & 0xFF, b1 & 0xFF, b2 & 0xFF, b3 & 0xFF, 0))
     return encode_frame(cmd, payload)
 
 
@@ -480,6 +506,7 @@ class ToiletProtocol:
 
     def __init__(self, profile) -> None:
         self.profile = profile
+        self.state = None
 
     def poll_frames(self) -> list[bytes]:
         return build_poll_queries()
@@ -490,50 +517,53 @@ class ToiletProtocol:
     def apply(self, state: ToiletState, cmd: int, payload: bytes) -> str | None:
         return apply_notification(state, cmd, payload, self.profile)
 
+    def _action(self, cmd: int, **kwargs) -> bytes:
+        return build_action(cmd, state=self.state, **kwargs)
+
     # --- action builders (shared surface with the 0xFC handlers) ---------
     def build(self, cmd: int, payload: bytes = b"", user: int = 0x00) -> bytes:
         """Build a bare 0xF3F4 frame for *cmd*."""
         return encode_frame(cmd, payload)
 
     def start_flush(self, large: bool = True) -> bytes:
-        return build_action(CMD_FLUSH_LARGE if large else CMD_FLUSH_SMALL)
+        return self._action(CMD_FLUSH_LARGE if large else CMD_FLUSH_SMALL)
 
     def start_self_clean(self) -> bytes:
         """The 0xF3F4 firmware has no standalone self clean command."""
-        return build_action(CMD_FLUSH_LARGE)
+        return self._action(CMD_FLUSH_LARGE)
 
     def stop_self_clean(self) -> bytes:
-        return build_action(CMD_STOP)
+        return self._action(CMD_STOP)
 
     def close_cover(self) -> bytes:
-        return build_action(CMD_COVER_CLOSE)
+        return self._action(CMD_COVER_CLOSE)
 
     def close_ring(self) -> bytes:
-        return build_action(CMD_STOP)
+        return self._action(CMD_STOP)
 
     def start_hip_wash(self) -> bytes:
-        return build_action(CMD_HIP_WASH)
+        return self._action(CMD_HIP_WASH)
 
     def start_woman_wash(self) -> bytes:
-        return build_action(CMD_WOMAN_WASH)
+        return self._action(CMD_WOMAN_WASH)
 
     def start_dry(self) -> bytes:
-        return build_action(CMD_DRY)
+        return self._action(CMD_DRY)
 
     def stop_clean(self) -> bytes:
-        return build_action(CMD_STOP)
+        return self._action(CMD_STOP)
 
     def start_cover(self) -> bytes:
-        return build_action(CMD_COVER_OPEN)
+        return self._action(CMD_COVER_OPEN)
 
     def start_ring(self) -> bytes:
-        return build_action(CMD_RING_OPEN)
+        return self._action(CMD_RING_OPEN)
 
     def bubble_frame(self) -> bytes:
         return build_bubble_frame()
 
     def deodorize(self) -> bytes:
-        return build_action(CMD_DEODORIZATION)
+        return self._action(CMD_DEODORIZATION)
 
     def sub_action_frame(self, sub: int, value: int = 1) -> bytes:
         return build_sub_action(sub, value)
