@@ -39,6 +39,9 @@ from .protocol.toilet import build_full_param_frame, clean_mode_name
 _LOGGER = logging.getLogger(__name__)
 
 FRAME_GAP = 0.6
+# The toilet drops action frames that arrive right after another frame; keep
+# the link quiet for this long before sending one.
+ACTION_GAP = 2.0
 # How long a "refresh state" request waits for the device to answer.
 REFRESH_TIMEOUT = 6.0
 # How long to keep listening for the toilet's (slow) replies.
@@ -128,6 +131,7 @@ class JomooCoordinator(DataUpdateCoordinator[ToiletState]):
         self.data = ToiletState()
         self._settings_store = Store(hass, 1, f"jomoo_{entry.entry_id}_settings")
         self._settings_snapshot: dict[str, Any] = {}
+        self._last_tx = 0.0
         if hasattr(self.protocol, "state"):
             self.protocol.state = self.data
         self.available = False
@@ -420,6 +424,13 @@ class JomooCoordinator(DataUpdateCoordinator[ToiletState]):
             self.async_set_update_error(UpdateFailed(str(err)))
             raise
         self._async_touch()
+        self._last_tx = time.monotonic()
+
+    async def _async_wait_quiet(self) -> None:
+        if self._last_tx:
+            wait = ACTION_GAP - (time.monotonic() - self._last_tx)
+            if wait > 0:
+                await asyncio.sleep(wait)
 
     def action_frame(self, action: str) -> bytes:
         """Build the frame for a named action in the device's protocol."""
@@ -447,6 +458,7 @@ class JomooCoordinator(DataUpdateCoordinator[ToiletState]):
 
     async def async_send_action(self, cmd: int | str) -> None:
         """Send a clean/dry/flush action command."""
+        await self._async_wait_quiet()
         if isinstance(cmd, str):
             frame = self.action_frame(cmd)
         elif self.protocol_id == PROTOCOL_XIAOMU:
@@ -470,6 +482,7 @@ class JomooCoordinator(DataUpdateCoordinator[ToiletState]):
 
     async def async_send_frame(self, frame: bytes) -> None:
         """Send a pre-built frame (bubbling, sub actions ...)."""
+        await self._async_wait_quiet()
         await self.async_send_raw(frame)
         self._async_schedule_refresh()
 
